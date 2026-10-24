@@ -1,5 +1,7 @@
 """Health check endpoints."""
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +12,7 @@ from app.presentation.dependencies import get_database
 from app.presentation.schemas.health import DependencyHealth, HealthResponse
 
 router = APIRouter(tags=["health"])
+DatabaseDep = Annotated[AsyncSession, Depends(get_database)]
 
 
 @router.get(
@@ -41,9 +44,7 @@ async def health_check() -> HealthResponse:
     summary="Readiness check",
     description="Check if API is ready (readiness probe)",
 )
-async def readiness_check(
-    db: AsyncSession = Depends(get_database),
-) -> HealthResponse:
+async def readiness_check(db: DatabaseDep) -> HealthResponse:
     """Readiness check endpoint with dependency checks.
 
     Args:

@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.shared.errors.codes import ErrorCode
-from app.shared.errors.exceptions import ApplicationException
+from app.shared.errors.exceptions import ApplicationError
 from app.shared.errors.responses import ErrorDetails, ErrorResponse
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ def create_error_response(
 
 async def application_exception_handler(
     request: Request,
-    exc: ApplicationException,
+    exc: ApplicationError,
 ) -> JSONResponse:
     """Handle application exceptions."""
     request_id = get_or_create_request_id(request)
@@ -138,6 +138,6 @@ async def general_exception_handler(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register all exception handlers with FastAPI app."""
-    app.add_exception_handler(ApplicationException, application_exception_handler)
+    app.add_exception_handler(ApplicationError, application_exception_handler)
     app.add_exception_handler(ValidationError, validation_error_handler)
     app.add_exception_handler(Exception, general_exception_handler)

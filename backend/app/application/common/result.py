@@ -1,7 +1,7 @@
 """Result wrapper for use case responses."""
 
 from dataclasses import dataclass
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 T = TypeVar("T")
 
@@ -17,8 +17,8 @@ class Result(Generic[T]):
     """
 
     success: bool
-    value: Optional[T] = None
-    error: Optional[str] = None
+    value: T | None = None
+    error: str | None = None
 
     @staticmethod
     def ok(value: T) -> "Result[T]":

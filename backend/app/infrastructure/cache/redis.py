@@ -1,6 +1,6 @@
 """Redis cache management."""
 
-from typing import Any, Optional
+from typing import Any
 
 import redis.asyncio as redis
 from redis.asyncio import Redis
@@ -8,7 +8,7 @@ from redis.asyncio import Redis
 from app.infrastructure.config.settings import get_settings
 
 # Global Redis client
-_redis_client: Optional[Redis] = None  # type: ignore
+_redis_client: Redis | None = None  # type: ignore
 
 
 async def init_redis() -> None:
@@ -35,7 +35,7 @@ async def close_redis() -> None:
         _redis_client = None
 
 
-async def get_redis() -> Optional[Redis]:  # type: ignore
+async def get_redis() -> Redis | None:  # type: ignore
     """Get Redis client.
 
     Returns:
@@ -60,7 +60,7 @@ async def check_redis_health() -> bool:
         return False
 
 
-async def cache_get(key: str) -> Optional[Any]:
+async def cache_get(key: str) -> Any | None:
     """Get value from cache.
 
     Args:

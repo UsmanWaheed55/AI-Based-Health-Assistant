@@ -1,6 +1,7 @@
 """Database session management."""
 
-from typing import Any, AsyncGenerator, Optional
+from collections.abc import AsyncGenerator
+from typing import Any
 
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
 from app.infrastructure.config.settings import get_settings
 
 # Global session factory
-_session_factory: Optional[Any] = None
+_session_factory: Any | None = None
 
 
 async def init_database() -> None:

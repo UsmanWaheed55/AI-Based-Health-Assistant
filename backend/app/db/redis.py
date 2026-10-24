@@ -1,7 +1,6 @@
 """Redis connection manager."""
 
 import logging
-from typing import Optional
 
 import redis.asyncio as aioredis
 
@@ -9,10 +8,10 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-_redis_client: Optional[aioredis.Redis] = None  # type: ignore
+_redis_client: aioredis.Redis | None = None  # type: ignore
 
 
-async def get_redis() -> Optional[aioredis.Redis]:  # type: ignore
+async def get_redis() -> aioredis.Redis | None:  # type: ignore
     """Get Redis client instance."""
     global _redis_client
     if _redis_client is None:

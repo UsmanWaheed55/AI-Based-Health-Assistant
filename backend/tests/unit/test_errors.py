@@ -4,8 +4,6 @@ import pytest
 from fastapi import status
 from httpx import AsyncClient
 
-from app.shared.errors.codes import ErrorCode
-
 
 @pytest.mark.asyncio
 async def test_health_endpoint(client: AsyncClient) -> None:

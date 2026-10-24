@@ -1,6 +1,6 @@
 """Health check response schemas."""
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -17,7 +17,7 @@ class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"] = Field(..., description="Overall status")
     service: str = Field(..., description="Service name")
     environment: str = Field(..., description="Environment name")
-    dependencies: Optional[dict[str, DependencyHealth]] = Field(
+    dependencies: dict[str, DependencyHealth] | None = Field(
         None,
         description="Dependency health status",
     )
