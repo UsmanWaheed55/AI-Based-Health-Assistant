@@ -12,9 +12,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     """Register exception handlers with FastAPI app."""
 
     @app.exception_handler(Exception)
-    async def generic_exception_handler(
-        request: Request, exc: Exception
-    ) -> JSONResponse:
+    async def generic_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         """Handle uncaught exceptions."""
         logger.exception("Unhandled exception: %s", exc)
         return JSONResponse(

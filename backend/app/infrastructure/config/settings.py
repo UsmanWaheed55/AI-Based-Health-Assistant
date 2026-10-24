@@ -21,7 +21,9 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
 
     # Database
-    database_url: str = "postgresql+asyncpg://health_user:health_password@localhost:5432/health_assistant"
+    database_url: str = (
+        "postgresql+asyncpg://health_user:health_password@localhost:5432/health_assistant"
+    )
     database_echo: bool = False
     database_pool_size: int = 5
     database_max_overflow: int = 10

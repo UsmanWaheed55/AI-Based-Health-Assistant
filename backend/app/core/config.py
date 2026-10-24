@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     )
 
     app_env: str = "development"
-    database_url: str = "postgresql+asyncpg://health_user:health_password@localhost:5432/health_assistant"
+    database_url: str = (
+        "postgresql+asyncpg://health_user:health_password@localhost:5432/health_assistant"
+    )
     redis_url: str = "redis://localhost:6379/0"
     jwt_secret: str = "change-this-in-local-env"
     cors_origins: str = "http://localhost:3000"
