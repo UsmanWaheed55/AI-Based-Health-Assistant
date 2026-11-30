@@ -12,8 +12,20 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 # Add app to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.infrastructure.database.base import Base
+from app.infrastructure.database.models import Base
 from app.infrastructure.config.settings import get_settings
+
+# Import all models to ensure they're registered with Base
+from app.infrastructure.database.models import (  # noqa: F401
+    Condition,
+    ConditionSymptom,
+    EmergencyRule,
+    Prediction,
+    Recommendation,
+    Symptom,
+    SymptomCheck,
+    User,
+)
 
 settings = get_settings()
 
