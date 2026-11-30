@@ -1,0 +1,1 @@
+#!/usr/bin/env bash REPO="/e/AI-Based Health Assistant" echo "=== STATUS ===" git -C "$REPO" status echo "=== REMOTE ===" git -C "$REPO" remote -v echo "=== FILES ===" git -C "$REPO" ls-files echo "=== DIRS ===" find "$REPO" -maxdepth 2 -not -path "*/.git/*" -type d | sort 

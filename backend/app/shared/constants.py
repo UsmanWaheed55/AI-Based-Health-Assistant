@@ -1,0 +1,15 @@
+"""Shared application constants."""
+
+# HTTP
+DEFAULT_TIMEOUT_SECONDS = 30
+MAX_BODY_SIZE = 1024 * 1024  # 1MB
+
+# Pagination
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100
+
+# Cache
+DEFAULT_CACHE_TTL_SECONDS = 3600
+
+# Request
+REQUEST_ID_HEADER = "X-Request-ID"
