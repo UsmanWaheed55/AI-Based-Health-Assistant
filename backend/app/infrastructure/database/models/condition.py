@@ -40,9 +40,7 @@ class Condition(Base, UUIDMixin, TimestampMixin):
     recommendations: Mapped[list[Recommendation]] = relationship(
         "Recommendation", back_populates="condition", cascade="all, delete-orphan"
     )
-    predictions: Mapped[list[Prediction]] = relationship(
-        "Prediction", back_populates="condition"
-    )
+    predictions: Mapped[list[Prediction]] = relationship("Prediction", back_populates="condition")
 
     __table_args__ = (
         Index("ix_conditions_name", "name"),

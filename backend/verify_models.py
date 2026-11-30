@@ -6,7 +6,7 @@ output_lines = []
 
 try:
     # Import all models
-    from app.infrastructure.database.models import (
+    from app.infrastructure.database.models import (  # noqa: F401
         Base,
         Condition,
         ConditionSymptom,

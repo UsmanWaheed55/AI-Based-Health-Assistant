@@ -45,9 +45,7 @@ class Prediction(Base, TimestampMixin):
 
     # Relationships
     user: Mapped[User] = relationship("User", back_populates="predictions")
-    symptom_check: Mapped[SymptomCheck] = relationship(
-        "SymptomCheck", back_populates="predictions"
-    )
+    symptom_check: Mapped[SymptomCheck] = relationship("SymptomCheck", back_populates="predictions")
     condition: Mapped[Condition] = relationship("Condition", back_populates="predictions")
 
     __table_args__ = (
