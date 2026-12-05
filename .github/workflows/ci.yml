@@ -86,13 +86,7 @@ jobs:
           REDIS_URL: redis://localhost:6379/0
           JWT_SECRET: test-secret-key
           APP_ENV: test
-        run: pytest --cov=app --cov-report=xml
-
-      - name: Upload coverage
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./backend/coverage.xml
-          flags: backend
+        run: pytest -q
 
   frontend:
     name: Frontend Tests (Skipped - Not Ready)
