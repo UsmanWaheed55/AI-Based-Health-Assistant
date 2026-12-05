@@ -5,7 +5,6 @@ This module provides functions to seed the database with initial health data
 in an idempotent manner, using stable keys to prevent duplicates.
 """
 
-from typing import List
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,16 +15,11 @@ from app.infrastructure.database.models.emergency_rule import EmergencyRule
 from app.infrastructure.database.models.recommendation import Recommendation
 from app.infrastructure.database.models.symptom import Symptom
 from app.infrastructure.database.seed_data import (
-    SEED_CONDITIONS,
     SEED_CONDITION_SYMPTOMS,
+    SEED_CONDITIONS,
     SEED_EMERGENCY_RULES,
     SEED_RECOMMENDATIONS,
     SEED_SYMPTOMS,
-    ConditionData,
-    ConditionSymptomData,
-    EmergencyRuleData,
-    RecommendationData,
-    SymptomData,
 )
 
 
