@@ -1,58 +1,82 @@
-# Environment
-.env
-.env.*
-!.env.example
-
 # Python
-.venv/
-venv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
 .Python
-*.egg-info/
-dist/
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
 .pytest_cache/
 .coverage
 htmlcov/
+*.cover
+.hypothesis/
 .mypy_cache/
+.dmypy.json
+dmypy.json
 .ruff_cache/
+.venv/
+venv/
+ENV/
+env/
 
-# Node
-node_modules/
-.next/
-out/
-*.tsbuildinfo
-npm-debug.log*
-yarn-debug.log*
-
-# ML artifacts
-ml/artifacts/*.joblib
-ml/artifacts/*.pkl
-ml/artifacts/*.h5
-ml/artifacts/*.pt
-ml/data/*.csv
-ml/data/*.parquet
-
-# IDE
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
+*~
 .DS_Store
-Thumbs.db
+
+# Project specific
+.env
+.env.local
+*.log
+*.txt
+*.bat
+!requirements.txt
+!.gitkeep
+
+# Frontend
+node_modules/
+.next/
+out/
+.turbo/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
 
 # Docker
-*.log
+docker-compose.override.yml
 
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb_checkpoints
-
-# Temp
-setup_scripts/
-Health
+# Documentation temp files
+*_VERIFICATION.txt
+*_COMPLETE.md
+*_STATUS.md
+*_WORKFLOW*.md
+repo_status.txt
+commit*_output.txt
+push*_output.txt
+verification_report.txt
+merge_verification.txt
+status_output.txt
