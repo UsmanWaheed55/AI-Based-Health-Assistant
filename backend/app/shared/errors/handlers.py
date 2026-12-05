@@ -138,6 +138,6 @@ async def general_exception_handler(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register all exception handlers with FastAPI app."""
-    app.add_exception_handler(ApplicationError, application_exception_handler)
-    app.add_exception_handler(ValidationError, validation_error_handler)
+    app.add_exception_handler(ApplicationError, application_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(ValidationError, validation_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, general_exception_handler)

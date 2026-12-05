@@ -34,6 +34,7 @@ async def health_check() -> HealthResponse:
         status="ok",
         service="ai-health-assistant-api",
         environment=settings.app_env,
+        dependencies=None,
     )
 
 

@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI):  # type: ignore[misc]
     """Application lifespan handler."""
     # Startup
     logger.info("Starting up application")
@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
 
     # Basic health endpoint at root
     @app.get("/health", tags=["health"])
-    async def basic_health():
+    async def basic_health() -> dict[str, str]:
         """Basic liveness probe."""
         return {
             "status": "ok",

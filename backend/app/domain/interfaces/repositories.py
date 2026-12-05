@@ -1,6 +1,7 @@
 """Repository interfaces for domain layer."""
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 
 class IBaseRepository(ABC):
@@ -10,7 +11,7 @@ class IBaseRepository(ABC):
     """
 
     @abstractmethod
-    async def save(self, entity: any) -> any:
+    async def save(self, entity: Any) -> Any:
         """Save an entity.
 
         Args:
@@ -22,7 +23,7 @@ class IBaseRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_by_id(self, entity_id: str) -> any:
+    async def get_by_id(self, entity_id: str) -> Any:
         """Get entity by ID.
 
         Args:
