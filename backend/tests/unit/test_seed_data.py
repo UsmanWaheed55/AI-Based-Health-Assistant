@@ -58,7 +58,7 @@ class TestSeedDataStructure:
         assert len(SEED_EMERGENCY_RULES) > 0, "Should have at least one emergency rule"
 
         for rule in SEED_EMERGENCY_RULES:
-            assert rule.symptom_key, "Symptom key should not be empty"
+            assert rule.condition_key, "Condition key should not be empty"
             assert rule.description, "Description should not be empty"
             assert rule.urgency in Urgency, "Urgency should be valid Urgency enum"
 
@@ -279,6 +279,6 @@ class TestRecommendationTypes:
         assert len(types) >= 2, "Should have at least 2 different recommendation types"
 
     def test_home_care_recommendations_exist(self):
-        """Verify home care recommendations are included."""
+        """Verify self care recommendations are included."""
         types = {r.recommendation_type for r in SEED_RECOMMENDATIONS}
-        assert RecommendationType.HOME_CARE in types, "Should include HOME_CARE recommendations"
+        assert RecommendationType.SELF_CARE in types, "Should include SELF_CARE recommendations"

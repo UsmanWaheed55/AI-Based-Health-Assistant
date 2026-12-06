@@ -1,9 +1,17 @@
-"""Pytest configuration and fixtures."""
+﻿"""Pytest configuration and fixtures."""
 
 import pytest
 from httpx import AsyncClient
 
+from app.infrastructure.database.session import init_database
 from app.main import app
+
+
+@pytest.fixture(scope="session", autouse=True)
+async def initialize_database():
+    """Initialize database before all tests."""
+    await init_database()
+    yield
 
 
 @pytest.fixture
