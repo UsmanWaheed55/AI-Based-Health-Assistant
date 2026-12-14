@@ -1,6 +1,6 @@
 """Health check endpoints."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +34,7 @@ async def health_check() -> HealthResponse:
         status="ok",
         service="ai-health-assistant-api",
         environment=settings.app_env,
+        dependencies=None,
     )
 
 
@@ -64,7 +65,9 @@ async def readiness_check(db: DatabaseDep) -> HealthResponse:
         "redis": DependencyHealth(status="healthy" if redis_healthy else "unavailable"),
     }
 
-    overall_status = "ok" if (db_healthy and redis_healthy) else "degraded"
+    overall_status: Literal["ok", "degraded"] = (
+        "ok" if (db_healthy and redis_healthy) else "degraded"
+    )
 
     return HealthResponse(
         status=overall_status,

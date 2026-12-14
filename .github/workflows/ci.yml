@@ -98,10 +98,11 @@ jobs:
       - name: Check if frontend exists
         id: check_frontend
         run: |
-          if [ -f "frontend/package.json" ]; then
+          if [ -f "frontend/package.json" ] && [ -f "frontend/package-lock.json" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
+            echo "Frontend not found or incomplete - skipping frontend tests"
           fi
 
       - name: Set up Node.js
@@ -120,4 +121,8 @@ jobs:
       - name: Run lint
         if: steps.check_frontend.outputs.exists == 'true'
         working-directory: ./frontend
-        run: npm run lint || true
+        run: npm run lint
+
+      - name: Frontend skipped
+        if: steps.check_frontend.outputs.exists == 'false'
+        run: echo "Frontend tests skipped - frontend directory not ready"

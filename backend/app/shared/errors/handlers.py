@@ -2,7 +2,8 @@
 
 import logging
 import uuid
-from typing import Any
+from collections.abc import Callable
+from typing import Any, cast
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
@@ -138,6 +139,12 @@ async def general_exception_handler(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register all exception handlers with FastAPI app."""
-    app.add_exception_handler(ApplicationError, application_exception_handler)
-    app.add_exception_handler(ValidationError, validation_error_handler)
+    app.add_exception_handler(
+        ApplicationError,
+        cast(Callable, application_exception_handler),
+    )
+    app.add_exception_handler(
+        ValidationError,
+        cast(Callable, validation_error_handler),
+    )
     app.add_exception_handler(Exception, general_exception_handler)

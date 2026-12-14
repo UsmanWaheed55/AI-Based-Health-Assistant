@@ -25,7 +25,7 @@ def create_access_token(data: dict[str, Any]) -> str:
     to_encode.update({"exp": expire})
 
     # Encode token
-    encoded_jwt = jwt.encode(to_encode, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+    encoded_jwt: str = jwt.encode(to_encode, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     return encoded_jwt
 
 
@@ -40,7 +40,9 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
     """
     settings = get_settings()
     try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        payload: dict[str, Any] = jwt.decode(
+            token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+        )
         return payload
     except JWTError:
         return None

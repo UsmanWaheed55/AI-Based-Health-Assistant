@@ -8,7 +8,7 @@ from redis.asyncio import Redis
 from app.infrastructure.config.settings import get_settings
 
 # Global Redis client
-_redis_client: Redis | None = None  # type: ignore
+_redis_client: Redis | None = None
 
 
 async def init_redis() -> None:
@@ -35,7 +35,7 @@ async def close_redis() -> None:
         _redis_client = None
 
 
-async def get_redis() -> Redis | None:  # type: ignore
+async def get_redis() -> Redis | None:
     """Get Redis client.
 
     Returns:

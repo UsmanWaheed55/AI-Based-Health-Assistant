@@ -8,10 +8,10 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-_redis_client: aioredis.Redis | None = None  # type: ignore
+_redis_client: aioredis.Redis | None = None
 
 
-async def get_redis() -> aioredis.Redis | None:  # type: ignore
+async def get_redis() -> aioredis.Redis | None:
     """Get Redis client instance."""
     global _redis_client
     if _redis_client is None:
@@ -32,5 +32,5 @@ async def close_redis() -> None:
     """Close Redis connection."""
     global _redis_client
     if _redis_client:
-        await _redis_client.aclose()
+        await _redis_client.close()
         _redis_client = None
