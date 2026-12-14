@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop, project-setup]
+    branches: [main, develop, project-setup, "feature/**"]
   pull_request:
     branches: [main, develop]
 
@@ -65,6 +65,14 @@ jobs:
       - name: Run MyPy
         working-directory: ./backend
         run: mypy app
+
+      - name: Initialize database
+        working-directory: ./backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://health_user:health_password@localhost:5432/health_assistant
+        run: |
+          # Run Alembic migrations
+          alembic upgrade head
 
       - name: Run pytest
         working-directory: ./backend
