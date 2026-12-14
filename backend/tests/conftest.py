@@ -1,9 +1,10 @@
-﻿"""Pytest configuration and fixtures."""
+"""Pytest configuration and fixtures."""
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
-from app.infrastructure.database.session import init_database
+from app.infrastructure.database.session import get_db_session, init_database
 from app.main import app
 
 
@@ -25,3 +26,20 @@ async def client() -> AsyncClient:
 def anyio_backend():
     """Use asyncio as backend for async tests."""
     return "asyncio"
+
+
+@pytest.fixture(autouse=True)
+async def cleanup_test_data():
+    """Clean up test data after each test."""
+    yield
+    # Cleanup after test
+    async for session in get_db_session():
+        try:
+            # Clean up users table (adjust table names as needed)
+            await session.execute(text("DELETE FROM users WHERE email LIKE '%@example.com%'"))
+            await session.commit()
+        except Exception:
+            await session.rollback()
+        finally:
+            await session.close()
+        break
