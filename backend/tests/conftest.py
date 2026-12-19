@@ -1,4 +1,4 @@
-﻿"""Pytest configuration and fixtures."""
+"""Pytest configuration and fixtures."""
 
 from collections.abc import AsyncGenerator
 
@@ -22,15 +22,15 @@ from app.presentation.dependencies import get_database
 async def test_engine() -> AsyncGenerator[AsyncEngine, None]:
     """Create a test database engine for each test function."""
     settings = get_settings()
-    
+
     engine = create_async_engine(
         settings.database_url,
         echo=False,
         poolclass=NullPool,  # Use NullPool for tests to avoid connection pool issues
     )
-    
+
     yield engine
-    
+
     # Dispose engine after test
     await engine.dispose()
 
@@ -46,7 +46,9 @@ async def test_session_factory(test_engine: AsyncEngine) -> async_sessionmaker[A
 
 
 @pytest_asyncio.fixture
-async def db_session(test_session_factory: async_sessionmaker[AsyncSession]) -> AsyncGenerator[AsyncSession, None]:
+async def db_session(
+    test_session_factory: async_sessionmaker[AsyncSession],
+) -> AsyncGenerator[AsyncSession, None]:
     """Get a database session for a single test."""
     async with test_session_factory() as session:
         yield session
@@ -56,16 +58,16 @@ async def db_session(test_session_factory: async_sessionmaker[AsyncSession]) -> 
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     """Create test client with overridden database dependency."""
-    
+
     # Override the database dependency to use the test session
     async def override_get_database() -> AsyncGenerator[AsyncSession, None]:
         yield db_session
-    
+
     app.dependency_overrides[get_database] = override_get_database
-    
+
     async with AsyncClient(app=app, base_url="http://test") as ac:
         yield ac
-    
+
     # Clear overrides after test
     app.dependency_overrides.clear()
 
