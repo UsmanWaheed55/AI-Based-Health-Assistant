@@ -6,16 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.database.models.user import User
-from app.infrastructure.database.session import get_db_session
 from app.infrastructure.security.jwt import decode_access_token
 from app.infrastructure.security.password import hash_password
-
-
-@pytest.fixture
-async def db_session():
-    """Get database session for tests."""
-    async for session in get_db_session():
-        yield session
 
 
 @pytest.fixture
