@@ -1,6 +1,7 @@
 """Symptom analysis service."""
 
 import json
+from typing import Any
 from uuid import UUID
 
 from app.domain.interfaces.condition_repository import IConditionRepository
@@ -155,8 +156,8 @@ class SymptomAnalysisService:
 
     def _rank_conditions(
         self,
-        condition_matches: list[tuple[any, list[any]]],
-        matched_symptoms: list[any],
+        condition_matches: list[tuple[Any, list[Any]]],
+        matched_symptoms: list[Any],
     ) -> list[ConditionMatch]:
         """Rank conditions by match quality.
 

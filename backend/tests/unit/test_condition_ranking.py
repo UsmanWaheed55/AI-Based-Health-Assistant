@@ -1,6 +1,5 @@
 """Unit tests for condition ranking logic."""
 
-import pytest
 from unittest.mock import Mock
 from uuid import uuid4
 
@@ -39,7 +38,7 @@ class TestConditionRanking:
 
         condition_matches = [
             (condition1, [cs1, cs2]),  # Higher quality match
-            (condition2, [cs3]),       # Lower quality match
+            (condition2, [cs3]),  # Lower quality match
         ]
 
         matched_symptoms = [
@@ -65,7 +64,7 @@ class TestConditionRanking:
         )
 
         symptom_id = uuid4()
-        
+
         # With primary symptom
         cs_primary = Mock(symptom_id=symptom_id, weight=0.5, is_primary=True)
         # Without primary symptom

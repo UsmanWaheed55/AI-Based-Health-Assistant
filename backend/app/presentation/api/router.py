@@ -1,4 +1,4 @@
-﻿"""Main API router."""
+"""Main API router."""
 
 from fastapi import APIRouter
 
