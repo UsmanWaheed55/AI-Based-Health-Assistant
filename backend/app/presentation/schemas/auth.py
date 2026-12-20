@@ -1,5 +1,7 @@
 """Authentication request/response schemas."""
 
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -28,7 +30,7 @@ class TokenResponse(BaseModel):
 class UserResponse(BaseModel):
     """User response."""
 
-    id: str = Field(..., description="User ID")
+    id: UUID = Field(..., description="User ID")
     email: str = Field(..., description="User email")
     full_name: str = Field(..., description="User full name")
     role: str = Field(..., description="User role")
