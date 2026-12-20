@@ -1,8 +1,8 @@
-"""ML-based condition prediction service."""
+﻿"""ML-based condition prediction service."""
 
 import logging
 
-import numpy as np  # type: ignore[import-not-found]
+import numpy as np
 
 from app.infrastructure.ml.model_loader import ModelLoader
 
