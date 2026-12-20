@@ -1,4 +1,4 @@
-"""ML-based condition prediction service."""
+﻿"""ML-based condition prediction service."""
 
 import logging
 
@@ -121,7 +121,7 @@ class MLPredictionService:
 
         try:
             # Encode symptoms
-            X = self._encode_symptoms(symptoms)
+            X = self._encode_symptoms(symptoms)  # noqa: N806
 
             # Get predictions
             model = self.model_loader.model
