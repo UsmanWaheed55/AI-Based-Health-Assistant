@@ -1,4 +1,4 @@
-﻿"""ML-based condition prediction service."""
+"""ML-based condition prediction service."""
 
 import logging
 

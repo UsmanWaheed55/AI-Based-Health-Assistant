@@ -1,11 +1,11 @@
-﻿"""ML model loader for health condition prediction."""
+"""ML model loader for health condition prediction."""
 
 import json
 import logging
 from pathlib import Path
 from typing import Any
 
-import joblib  # type: ignore[import-untyped]
+import joblib
 
 logger = logging.getLogger(__name__)
 
