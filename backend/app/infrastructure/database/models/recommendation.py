@@ -27,7 +27,8 @@ class Recommendation(Base, TimestampMixin):
         Uuid, ForeignKey("conditions.id", ondelete="CASCADE"), nullable=False
     )
     recommendation_type: Mapped[RecommendationType] = mapped_column(
-        Enum(RecommendationType), nullable=False
+        Enum(RecommendationType, values_callable=lambda x: [e.value for e in x]),
+        nullable=False,
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     content: Mapped[str] = mapped_column(

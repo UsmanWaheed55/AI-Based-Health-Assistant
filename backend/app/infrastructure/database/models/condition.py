@@ -25,7 +25,9 @@ class Condition(Base, UUIDMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     severity: Mapped[Severity] = mapped_column(
-        Enum(Severity), default=Severity.MODERATE, nullable=False
+        Enum(Severity, values_callable=lambda x: [e.value for e in x]),
+        default=Severity.MODERATE,
+        nullable=False,
     )
     icd_code: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
     common_name: Mapped[str | None] = mapped_column(String(255), nullable=True)

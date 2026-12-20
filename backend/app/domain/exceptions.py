@@ -1,9 +1,9 @@
 """Domain-specific exceptions."""
 
-from app.shared.errors.exceptions import DomainException
+from app.shared.errors.exceptions import DomainError
 
 
-class HealthCheckException(DomainException):
+class HealthCheckError(DomainError):
     """Exception for health check failures."""
 
     pass

@@ -28,7 +28,11 @@ class EmergencyRule(Base, TimestampMixin):
     )
     rule_name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
-    urgency: Mapped[Urgency] = mapped_column(Enum(Urgency), default=Urgency.URGENT, nullable=False)
+    urgency: Mapped[Urgency] = mapped_column(
+        Enum(Urgency, values_callable=lambda x: [e.value for e in x]),
+        default=Urgency.URGENT,
+        nullable=False,
+    )
     action_required: Mapped[str] = mapped_column(
         Text, nullable=False, comment="Required immediate action"
     )

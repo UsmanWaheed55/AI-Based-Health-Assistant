@@ -5,7 +5,8 @@ This module provides functions to seed the database with initial health data
 in an idempotent manner, using stable keys to prevent duplicates.
 """
 
-from typing import List
+
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,20 +17,15 @@ from app.infrastructure.database.models.emergency_rule import EmergencyRule
 from app.infrastructure.database.models.recommendation import Recommendation
 from app.infrastructure.database.models.symptom import Symptom
 from app.infrastructure.database.seed_data import (
-    SEED_CONDITIONS,
     SEED_CONDITION_SYMPTOMS,
+    SEED_CONDITIONS,
     SEED_EMERGENCY_RULES,
     SEED_RECOMMENDATIONS,
     SEED_SYMPTOMS,
-    ConditionData,
-    ConditionSymptomData,
-    EmergencyRuleData,
-    RecommendationData,
-    SymptomData,
 )
 
 
-def seed_symptoms(session: Session) -> dict[str, int]:
+def seed_symptoms(session: Session) -> dict[str, UUID]:
     """
     Seed symptoms table idempotently.
 
@@ -65,7 +61,7 @@ def seed_symptoms(session: Session) -> dict[str, int]:
     return key_to_id
 
 
-def seed_conditions(session: Session) -> dict[str, int]:
+def seed_conditions(session: Session) -> dict[str, UUID]:
     """
     Seed conditions table idempotently.
 
@@ -107,8 +103,8 @@ def seed_conditions(session: Session) -> dict[str, int]:
 
 def seed_condition_symptoms(
     session: Session,
-    symptom_map: dict[str, int],
-    condition_map: dict[str, int],
+    symptom_map: dict[str, UUID],
+    condition_map: dict[str, UUID],
 ) -> None:
     """
     Seed condition_symptoms join table idempotently.
@@ -146,7 +142,7 @@ def seed_condition_symptoms(
 
 def seed_emergency_rules(
     session: Session,
-    condition_map: dict[str, int],
+    condition_map: dict[str, UUID],
 ) -> None:
     """
     Seed emergency_rules table idempotently.
@@ -184,7 +180,7 @@ def seed_emergency_rules(
 
 def seed_recommendations(
     session: Session,
-    condition_map: dict[str, int],
+    condition_map: dict[str, UUID],
 ) -> None:
     """
     Seed recommendations table idempotently.

@@ -36,7 +36,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(length=255), nullable=False),
         sa.Column("password_hash", sa.String(length=255), nullable=False),
         sa.Column("full_name", sa.String(length=255), nullable=False),
-        sa.Column("role", postgresql.ENUM(name="userrole"), nullable=False),
+        sa.Column("role", postgresql.ENUM(name="userrole", create_type=False), nullable=False),
         sa.Column("is_active", sa.Boolean(), nullable=False),
         sa.Column("is_verified", sa.Boolean(), nullable=False),
         sa.Column("created_at", sa.DateTime(), nullable=False),
@@ -67,7 +67,7 @@ def upgrade() -> None:
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("name", sa.String(length=255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("severity", postgresql.ENUM(name="severity"), nullable=False),
+        sa.Column("severity", postgresql.ENUM(name="severity", create_type=False), nullable=False),
         sa.Column("icd_code", sa.String(length=50), nullable=True),
         sa.Column("common_name", sa.String(length=255), nullable=True),
         sa.Column("created_at", sa.DateTime(), nullable=False),
@@ -110,7 +110,7 @@ def upgrade() -> None:
         sa.Column("condition_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("rule_name", sa.String(length=255), nullable=False),
         sa.Column("description", sa.Text(), nullable=False),
-        sa.Column("urgency", postgresql.ENUM(name="urgency"), nullable=False),
+        sa.Column("urgency", postgresql.ENUM(name="urgency", create_type=False), nullable=False),
         sa.Column("action_required", sa.Text(), nullable=False),
         sa.Column("is_active", sa.Boolean(), nullable=False),
         sa.Column("created_at", sa.DateTime(), nullable=False),
@@ -133,7 +133,7 @@ def upgrade() -> None:
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("condition_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column(
-            "recommendation_type", postgresql.ENUM(name="recommendationtype"), nullable=False
+            "recommendation_type", postgresql.ENUM(name="recommendationtype", create_type=False), nullable=False
         ),
         sa.Column("title", sa.String(length=255), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
@@ -219,3 +219,4 @@ def downgrade() -> None:
     op.execute("DROP TYPE IF EXISTS urgency")
     op.execute("DROP TYPE IF EXISTS severity")
     op.execute("DROP TYPE IF EXISTS userrole")
+
