@@ -1,3 +1,11 @@
+class _DummyModel:
+    def __init__(self, probs):
+        self._probs = probs
+
+    def predict_proba(self, X):  # noqa: N803
+        return np.array(self._probs)
+
+
 """Unit tests for ML prediction service."""
 
 from pathlib import Path
@@ -17,10 +25,7 @@ class TestMLPredictionService:
     def mock_model_artifacts(self, tmp_path: Path):
         """Create mock model artifacts for testing."""
         # Create mock model
-        mock_model = Mock()
-        mock_model.predict_proba.return_value = np.array(
-            [[0.1, 0.3, 0.5, 0.05, 0.05]]  # 5 classes, class 2 has highest probability
-        )
+        mock_model = _DummyModel([[0.1, 0.3, 0.5, 0.05, 0.05]])
 
         # Save model
         model_path = tmp_path / "model.joblib"
@@ -182,8 +187,7 @@ class TestFeatureEncoding:
             json.dump(feature_map, f)
 
         # Create dummy model
-        mock_model = Mock()
-        mock_model.predict_proba.return_value = np.array([[1.0]])
+        mock_model = _DummyModel([[1.0]])
 
         model_path = tmp_path / "model.joblib"
         joblib.dump(mock_model, model_path)
@@ -216,8 +220,7 @@ class TestFeatureEncoding:
         with open(feature_map_path, "w") as f:
             json.dump(feature_map, f)
 
-        mock_model = Mock()
-        mock_model.predict_proba.return_value = np.array([[1.0]])
+        mock_model = _DummyModel([[1.0]])
 
         model_path = tmp_path / "model.joblib"
         joblib.dump(mock_model, model_path)
