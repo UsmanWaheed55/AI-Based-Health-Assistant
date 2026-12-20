@@ -1,5 +1,7 @@
 """Integration tests for symptom check endpoints."""
 
+from uuid import uuid4
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
@@ -8,14 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.database.models.symptom import Symptom
 from app.infrastructure.database.models.symptom_check import SymptomCheck
 from app.infrastructure.database.models.user import User
+from app.infrastructure.security.jwt import create_access_token
 from app.infrastructure.security.password import hash_password
 
 
 @pytest.fixture
 async def test_user(db_session: AsyncSession) -> User:
-    """Create a test user."""
+    """Create a test user with unique email."""
     user = User(
-        email="symptom_test@test.example.com",
+        email=f"symptom_test_{uuid4().hex[:8]}@test.example.com",
         password_hash=hash_password("testpassword123"),
         full_name="Symptom Test User",
     )
@@ -23,6 +26,12 @@ async def test_user(db_session: AsyncSession) -> User:
     await db_session.commit()
     await db_session.refresh(user)
     return user
+
+
+@pytest.fixture
+def test_user_token(test_user: User) -> str:
+    """Create a valid token for test user."""
+    return create_access_token(data={"sub": str(test_user.id), "email": test_user.email})
 
 
 @pytest.mark.asyncio
@@ -40,26 +49,28 @@ async def test_symptom_check_requires_authentication(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_symptom_check_validation_empty_symptoms(client: AsyncClient):
+async def test_symptom_check_validation_empty_symptoms(client: AsyncClient, test_user_token: str):
     """Test validation rejects empty symptom list."""
     response = await client.post(
         "/api/v1/symptom-checks",
         json={
             "symptoms": [],
         },
+        headers={"Authorization": f"Bearer {test_user_token}"},
     )
 
     assert response.status_code == 422  # Validation error
 
 
 @pytest.mark.asyncio
-async def test_symptom_check_validation_blank_symptoms(client: AsyncClient):
+async def test_symptom_check_validation_blank_symptoms(client: AsyncClient, test_user_token: str):
     """Test validation rejects blank symptom strings."""
     response = await client.post(
         "/api/v1/symptom-checks",
         json={
             "symptoms": ["  ", ""],
         },
+        headers={"Authorization": f"Bearer {test_user_token}"},
     )
 
     assert response.status_code == 422  # Validation error
@@ -68,8 +79,6 @@ async def test_symptom_check_validation_blank_symptoms(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_get_symptom_check_requires_authentication(client: AsyncClient):
     """Test that GET symptom check requires authentication."""
-    from uuid import uuid4
-
     check_id = uuid4()
     response = await client.get(f"/api/v1/symptom-checks/{check_id}")
 

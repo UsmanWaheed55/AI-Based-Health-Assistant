@@ -1,6 +1,7 @@
 """Symptom analysis service."""
 
 import json
+import re
 from typing import Any
 from uuid import UUID
 
@@ -57,7 +58,8 @@ class SymptomAnalysisService:
         Returns:
             Normalized symptom name
         """
-        return symptom.lower().strip().replace(" ", "_")
+        # Collapse multiple spaces into single underscore
+        return re.sub(r"\s+", "_", symptom.strip().lower())
 
     async def analyze_symptoms(
         self,

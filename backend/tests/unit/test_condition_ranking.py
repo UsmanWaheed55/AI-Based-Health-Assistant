@@ -15,26 +15,45 @@ class TestConditionRanking:
         service = SymptomAnalysisService(None, None, None, None)  # type: ignore
 
         # Mock conditions with different match qualities
-        condition1 = Mock(
-            id=uuid4(),
-            name="common_cold",
-            common_name="Cold",
-            severity=Severity.LOW,
-        )
-        condition2 = Mock(
-            id=uuid4(),
-            name="influenza",
-            common_name="Flu",
-            severity=Severity.MODERATE,
-        )
+        condition1 = Mock()
+        condition1.id = uuid4()
+        condition1.name = "common_cold"
+        condition1.common_name = "Cold"
+        condition1.severity = Severity.LOW
+
+        condition2 = Mock()
+        condition2.id = uuid4()
+        condition2.name = "influenza"
+        condition2.common_name = "Flu"
+        condition2.severity = Severity.MODERATE
 
         # Mock condition symptoms
         symptom1_id = uuid4()
         symptom2_id = uuid4()
 
-        cs1 = Mock(symptom_id=symptom1_id, weight=0.9, is_primary=True)
-        cs2 = Mock(symptom_id=symptom2_id, weight=0.6, is_primary=False)
-        cs3 = Mock(symptom_id=symptom1_id, weight=0.5, is_primary=False)
+        # Create symptom mocks for the condition_symptom relationships
+        symptom1_mock = Mock()
+        symptom1_mock.name = "fever"
+        symptom2_mock = Mock()
+        symptom2_mock.name = "cough"
+
+        cs1 = Mock()
+        cs1.symptom_id = symptom1_id
+        cs1.weight = 0.9
+        cs1.is_primary = True
+        cs1.symptom = symptom1_mock
+
+        cs2 = Mock()
+        cs2.symptom_id = symptom2_id
+        cs2.weight = 0.6
+        cs2.is_primary = False
+        cs2.symptom = symptom2_mock
+
+        cs3 = Mock()
+        cs3.symptom_id = symptom1_id
+        cs3.weight = 0.5
+        cs3.is_primary = False
+        cs3.symptom = symptom1_mock
 
         condition_matches = [
             (condition1, [cs1, cs2]),  # Higher quality match
@@ -56,19 +75,30 @@ class TestConditionRanking:
         """Test that primary symptoms increase confidence."""
         service = SymptomAnalysisService(None, None, None, None)  # type: ignore
 
-        condition = Mock(
-            id=uuid4(),
-            name="test_condition",
-            common_name="Test",
-            severity=Severity.LOW,
-        )
+        condition = Mock()
+        condition.id = uuid4()
+        condition.name = "test_condition"
+        condition.common_name = "Test"
+        condition.severity = Severity.LOW
 
         symptom_id = uuid4()
 
+        symptom_mock = Mock()
+        symptom_mock.name = "test"
+
         # With primary symptom
-        cs_primary = Mock(symptom_id=symptom_id, weight=0.5, is_primary=True)
+        cs_primary = Mock()
+        cs_primary.symptom_id = symptom_id
+        cs_primary.weight = 0.5
+        cs_primary.is_primary = True
+        cs_primary.symptom = symptom_mock
+
         # Without primary symptom
-        cs_normal = Mock(symptom_id=symptom_id, weight=0.5, is_primary=False)
+        cs_normal = Mock()
+        cs_normal.symptom_id = symptom_id
+        cs_normal.weight = 0.5
+        cs_normal.is_primary = False
+        cs_normal.symptom = symptom_mock
 
         matched_symptoms = [Mock(id=symptom_id, name="test")]
 
@@ -90,16 +120,24 @@ class TestConditionRanking:
         symptom_id = uuid4()
         matched_symptoms = [Mock(id=symptom_id, name="fever")]
 
+        symptom_mock = Mock()
+        symptom_mock.name = "fever"
+
         # Create 10 mock conditions
         condition_matches = []
         for i in range(10):
-            condition = Mock(
-                id=uuid4(),
-                name=f"condition_{i}",
-                common_name=f"Condition {i}",
-                severity=Severity.MODERATE,
-            )
-            cs = Mock(symptom_id=symptom_id, weight=0.7, is_primary=False)
+            condition = Mock()
+            condition.id = uuid4()
+            condition.name = f"condition_{i}"
+            condition.common_name = f"Condition {i}"
+            condition.severity = Severity.MODERATE
+
+            cs = Mock()
+            cs.symptom_id = symptom_id
+            cs.weight = 0.7
+            cs.is_primary = False
+            cs.symptom = symptom_mock
+
             condition_matches.append((condition, [cs]))
 
         ranked = service._rank_conditions(condition_matches, matched_symptoms)
