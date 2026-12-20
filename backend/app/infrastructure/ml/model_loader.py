@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import joblib
+import joblib  # type: ignore[import-not-found]
 
 logger = logging.getLogger(__name__)
 

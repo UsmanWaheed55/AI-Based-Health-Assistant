@@ -1,8 +1,8 @@
-﻿"""ML-based condition prediction service."""
+"""ML-based condition prediction service."""
 
 import logging
 
-import numpy as np
+import numpy as np  # type: ignore[import-not-found]
 
 from app.infrastructure.ml.model_loader import ModelLoader
 
@@ -165,7 +165,7 @@ class MLPredictionService:
         if not self._is_initialized:
             return "N/A"
 
-        return self.model_loader.metadata.get("model_version", "unknown")
+        return self.model_loader.metadata.get("model_version", "unknown")  # type: ignore[no-any-return]
 
     def get_medical_disclaimer(self) -> str:
         """Get medical disclaimer text.
@@ -175,7 +175,7 @@ class MLPredictionService:
         """
         # Use model metadata disclaimer if available, otherwise use default
         if self._is_initialized and "medical_disclaimer" in self.model_loader.metadata:
-            return self.model_loader.metadata["medical_disclaimer"]
+            return self.model_loader.metadata["medical_disclaimer"]  # type: ignore[no-any-return]
         return MEDICAL_DISCLAIMER
 
     @property
