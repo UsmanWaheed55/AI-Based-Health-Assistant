@@ -1,21 +1,20 @@
-class _DummyModel:
-    def __init__(self, probs):
-        self._probs = probs
-
-    def predict_proba(self, X):  # noqa: N803
-        return np.array(self._probs)
-
-
 """Unit tests for ML prediction service."""
 
 from pathlib import Path
-from unittest.mock import Mock
 
 import joblib
 import numpy as np
 import pytest
 
 from app.application.services.ml_prediction_service import MLPredictionService
+
+
+class _DummyModel:
+    def __init__(self, probs):
+        self._probs = probs
+
+    def predict_proba(self, X):  # noqa: N803
+        return np.array(self._probs)
 
 
 class TestMLPredictionService:
@@ -165,6 +164,14 @@ class TestMLPredictionService:
         # Attempting prediction should raise clear error
         with pytest.raises(RuntimeError, match="not initialized"):
             service.predict_top_k(["fever"])
+
+
+class _DummyModel:
+    def __init__(self, probs):
+        self._probs = probs
+
+    def predict_proba(self, X):  # noqa: N803
+        return np.array(self._probs)
 
 
 class TestFeatureEncoding:
