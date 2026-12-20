@@ -65,6 +65,17 @@ class EmergencyAlert(BaseModel):
     action_required: str = Field(..., description="Required immediate action")
 
 
+class RecommendationSummary(BaseModel):
+    """Summary of recommendations for a condition."""
+
+    condition_id: UUID = Field(..., description="Condition UUID")
+    condition_name: str = Field(..., description="Condition name")
+    self_care_count: int = Field(0, description="Number of self-care recommendations")
+    doctor_visit_count: int = Field(0, description="Number of doctor visit recommendations")
+    emergency_count: int = Field(0, description="Number of emergency recommendations")
+    has_recommendations: bool = Field(..., description="Whether recommendations are available")
+
+
 class SymptomCheckResponse(BaseModel):
     """Response schema for symptom check."""
 
@@ -79,6 +90,18 @@ class SymptomCheckResponse(BaseModel):
     possible_conditions: list[ConditionMatch] = Field(
         default_factory=list,
         description="Ranked possible conditions",
+    )
+    ml_predictions: list[ConditionMatch] | None = Field(
+        default=None,
+        description="ML-based predictions (optional enhancement)",
+    )
+    ml_model_version: str | None = Field(
+        default=None,
+        description="ML model version if used",
+    )
+    recommendations_summary: RecommendationSummary | None = Field(
+        default=None,
+        description="Summary of available recommendations for top condition",
     )
     medical_disclaimer: str = Field(
         ...,
