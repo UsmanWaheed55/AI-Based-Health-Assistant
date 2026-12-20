@@ -1,8 +1,8 @@
-"""Main API router."""
+﻿"""Main API router."""
 
 from fastapi import APIRouter
 
-from app.presentation.api.v1 import auth, health, users
+from app.presentation.api.v1 import auth, health, symptom_checks, users
 
 # Create main router
 router = APIRouter(prefix="/api/v1")
@@ -11,3 +11,4 @@ router = APIRouter(prefix="/api/v1")
 router.include_router(health.router)
 router.include_router(auth.router)
 router.include_router(users.router)
+router.include_router(symptom_checks.router)
