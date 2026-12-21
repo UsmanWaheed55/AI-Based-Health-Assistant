@@ -130,11 +130,22 @@ class SymptomAnalysisService:
         symptom_ids = [s.id for s in matched_symptoms]
         condition_matches = await self.condition_repo.find_by_symptom_ids(symptom_ids)
 
-        # Extract condition IDs for emergency check
-        condition_ids = [cond.id for cond, _ in condition_matches]
+        # Rank conditions FIRST to determine which are likely
+        ranked_conditions = self._rank_conditions(condition_matches, matched_symptoms)
 
-        # SAFETY FIRST: Check for emergency rules before ranking conditions
-        emergency_rules = await self.emergency_rule_repo.find_active_by_condition_ids(condition_ids)
+        # SAFETY FIRST: Check for emergency rules only for high-confidence matches
+        # Only check top 2 conditions with:
+        # - Confidence >= 0.5 (reasonably confident match)
+        # - At least 2 matched symptoms (avoid false positives from single symptom)
+        high_confidence_conditions = [
+            cond for cond in ranked_conditions[:2] 
+            if cond.confidence_score >= 0.5 and len(cond.matched_symptoms) >= 2
+        ]
+        condition_ids_for_emergency = [cond.condition_id for cond in high_confidence_conditions]
+        
+        emergency_rules = await self.emergency_rule_repo.find_active_by_condition_ids(
+            condition_ids_for_emergency
+        )
 
         # Create symptom check record
         symptom_check = SymptomCheck(
@@ -169,8 +180,7 @@ class SymptomAnalysisService:
                 created_at=saved_check.created_at,
             )
 
-        # No emergency - rank conditions by match quality
-        ranked_conditions = self._rank_conditions(condition_matches, matched_symptoms)
+        # No emergency - return ranked conditions
 
         # Optional: Enhance with ML predictions if available
         ml_predictions = None
@@ -239,23 +249,37 @@ class SymptomAnalysisService:
 
         for condition, condition_symptoms in condition_matches:
             # Calculate confidence based on:
-            # 1. Number of matching symptoms
+            # 1. Number of matching symptoms (absolute count)
             # 2. Weight of matching symptoms
             # 3. Primary symptom matches
+            # 4. Match ratio (percentage of condition's symptoms matched)
             matched_cs = [cs for cs in condition_symptoms if cs.symptom_id in symptom_ids]
 
             if not matched_cs:
                 continue
 
-            # Simple confidence calculation (can be enhanced with ML later)
-            total_weight = sum(cs.weight for cs in matched_cs)
-            primary_bonus = 0.2 if any(cs.is_primary for cs in matched_cs) else 0.0
-            match_ratio = len(matched_cs) / len(condition_symptoms)
+            # Calculate components
+            num_matched = len(matched_cs)
+            total_condition_symptoms = len(condition_symptoms)
+            match_ratio = num_matched / total_condition_symptoms
+            avg_weight = sum(cs.weight for cs in matched_cs) / num_matched
+            has_primary = any(cs.is_primary for cs in matched_cs)
 
-            # Confidence formula: weighted average with bonuses
+            # Confidence formula:
+            # - Absolute match count is important (40%): rewards matching more symptoms
+            # - Average weight (30%): quality of matches
+            # - Match ratio (20%): percentage of condition's symptoms matched
+            # - Primary symptom bonus (10%): if key symptom is present
+            
+            # Normalize matched count to 0-1 scale (assume max 10 symptoms)
+            normalized_count = min(1.0, num_matched / 5.0)
+            
             confidence = min(
                 1.0,
-                (total_weight / len(matched_cs)) * 0.6 + match_ratio * 0.2 + primary_bonus,
+                normalized_count * 0.4  # Reward matching multiple symptoms
+                + avg_weight * 0.3  # Quality of matches
+                + match_ratio * 0.2  # Completeness
+                + (0.1 if has_primary else 0.0)  # Primary symptom bonus
             )
 
             matched_symptom_names = [

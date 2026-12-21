@@ -80,6 +80,58 @@ async def analyze_symptoms(
 
 
 @router.get(
+    "",
+    response_model=list[SymptomCheckResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Get symptom check history",
+    description="Retrieve all symptom checks for the authenticated user",
+)
+async def get_symptom_check_history(
+    current_user: CurrentUser,
+    service: Annotated[SymptomAnalysisService, Depends(get_symptom_analysis_service)],
+    db: Annotated[AsyncSession, Depends(get_database)],
+) -> list[SymptomCheckResponse]:
+    """Get all symptom checks for the authenticated user.
+
+    Args:
+        current_user: Authenticated user
+        service: Symptom analysis service
+        db: Database session
+
+    Returns:
+        List of symptom checks
+
+    Raises:
+        HTTPException: If error occurs
+    """
+    from sqlalchemy import select
+    from app.infrastructure.database.models.symptom_check import SymptomCheck
+
+    # Get all checks for this user
+    stmt = select(SymptomCheck).where(
+        SymptomCheck.user_id == current_user.id
+    ).order_by(SymptomCheck.created_at.desc())
+    
+    result = await db.execute(stmt)
+    checks = result.scalars().all()
+
+    # Convert to response format
+    return [
+        SymptomCheckResponse(
+            id=check.id,
+            user_id=check.user_id,
+            reported_symptoms=check.reported_symptoms,
+            is_emergency=False,  # Historical data, don't recalculate
+            emergency_alert=None,
+            possible_conditions=[],  # Don't recalculate conditions
+            medical_disclaimer="Historical record - consult a healthcare provider for current assessment.",
+            created_at=check.created_at,
+        )
+        for check in checks
+    ]
+
+
+@router.get(
     "/{check_id}",
     response_model=SymptomCheckDetailResponse,
     status_code=status.HTTP_200_OK,
