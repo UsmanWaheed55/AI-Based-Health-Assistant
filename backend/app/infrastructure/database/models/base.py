@@ -3,8 +3,10 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Uuid
+from sqlalchemy import DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from app.infrastructure.database.types import GUID
 
 
 class Base(DeclarativeBase):
@@ -26,5 +28,5 @@ class UUIDMixin:
     """Mixin for UUID primary key."""
 
     id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, primary_key=True, default=uuid.uuid4, nullable=False
+        GUID, primary_key=True, default=uuid.uuid4, nullable=False
     )

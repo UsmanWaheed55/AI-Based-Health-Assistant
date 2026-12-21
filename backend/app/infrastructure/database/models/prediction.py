@@ -5,10 +5,11 @@ from __future__ import annotations
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Float, ForeignKey, Index, String, Uuid
+from sqlalchemy import Float, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.models.base import Base, TimestampMixin
+from app.infrastructure.database.types import GUID
 
 if TYPE_CHECKING:
     from app.infrastructure.database.models.condition import Condition
@@ -22,16 +23,16 @@ class Prediction(Base, TimestampMixin):
     __tablename__ = "predictions"
 
     id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, primary_key=True, default=uuid.uuid4, nullable=False
+        GUID, primary_key=True, default=uuid.uuid4, nullable=False
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     symptom_check_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("symptom_checks.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("symptom_checks.id", ondelete="CASCADE"), nullable=False
     )
     condition_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("conditions.id", ondelete="RESTRICT"), nullable=False
+        GUID, ForeignKey("conditions.id", ondelete="RESTRICT"), nullable=False
     )
     confidence_score: Mapped[float] = mapped_column(
         Float, nullable=False, comment="Prediction confidence (0.0 to 1.0)"

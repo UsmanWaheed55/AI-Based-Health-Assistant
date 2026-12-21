@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.infrastructure.config.settings import get_settings
+from app.infrastructure.database.models.base import Base
 
 # Global session factory
 _session_factory: Any | None = None
@@ -21,14 +22,31 @@ async def init_database() -> None:
 
     settings = get_settings()
 
-    engine = create_async_engine(
-        settings.database_url,
-        echo=settings.database_echo,
-        pool_size=settings.database_pool_size,
-        max_overflow=settings.database_max_overflow,
-        pool_timeout=settings.database_pool_timeout,
-        pool_recycle=settings.database_pool_recycle,
+    engine_kwargs: dict[str, Any] = {"echo": settings.database_echo}
+    if not settings.database_url.startswith("sqlite"):
+        engine_kwargs.update(
+            {
+                "pool_size": settings.database_pool_size,
+                "max_overflow": settings.database_max_overflow,
+                "pool_timeout": settings.database_pool_timeout,
+                "pool_recycle": settings.database_pool_recycle,
+            }
+        )
+
+    engine = create_async_engine(settings.database_url, **engine_kwargs)
+
+   # Explicitly import all model modules so SQLAlchemy registers every table
+    from app.infrastructure.database.models import (  # noqa: F401
+        emergency_rule,
+        prediction,
+        recommendation,
+        symptom,
+        symptom_check,
+        user,
     )
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
     _session_factory = async_sessionmaker(
         engine,

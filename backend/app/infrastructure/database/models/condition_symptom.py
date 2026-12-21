@@ -5,10 +5,11 @@ from __future__ import annotations
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Float, ForeignKey, Index, Uuid
+from sqlalchemy import Float, ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.models.base import Base, TimestampMixin
+from app.infrastructure.database.types import GUID
 
 if TYPE_CHECKING:
     from app.infrastructure.database.models.condition import Condition
@@ -21,13 +22,13 @@ class ConditionSymptom(Base, TimestampMixin):
     __tablename__ = "condition_symptoms"
 
     id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, primary_key=True, default=uuid.uuid4, nullable=False
+        GUID, primary_key=True, default=uuid.uuid4, nullable=False
     )
     condition_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("conditions.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("conditions.id", ondelete="CASCADE"), nullable=False
     )
     symptom_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("symptoms.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("symptoms.id", ondelete="CASCADE"), nullable=False
     )
     weight: Mapped[float] = mapped_column(
         Float, default=1.0, nullable=False, comment="Diagnostic weight (0.0 to 1.0)"

@@ -5,11 +5,12 @@ from __future__ import annotations
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Enum, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import Boolean, Enum, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.models.base import Base, TimestampMixin
 from app.infrastructure.database.models.enums import RecommendationType
+from app.infrastructure.database.types import GUID
 
 if TYPE_CHECKING:
     from app.infrastructure.database.models.condition import Condition
@@ -21,10 +22,10 @@ class Recommendation(Base, TimestampMixin):
     __tablename__ = "recommendations"
 
     id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, primary_key=True, default=uuid.uuid4, nullable=False
+        GUID, primary_key=True, default=uuid.uuid4, nullable=False
     )
     condition_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("conditions.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("conditions.id", ondelete="CASCADE"), nullable=False
     )
     recommendation_type: Mapped[RecommendationType] = mapped_column(
         Enum(RecommendationType, values_callable=lambda x: [e.value for e in x]),

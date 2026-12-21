@@ -44,10 +44,7 @@ class Condition(Base, UUIDMixin, TimestampMixin):
     )
     predictions: Mapped[list[Prediction]] = relationship("Prediction", back_populates="condition")
 
-    __table_args__ = (
-        Index("ix_conditions_name", "name"),
-        Index("ix_conditions_severity", "severity"),
-    )
+    __table_args__ = (Index("ix_conditions_severity", "severity"),)
 
     def __repr__(self) -> str:
         """String representation."""

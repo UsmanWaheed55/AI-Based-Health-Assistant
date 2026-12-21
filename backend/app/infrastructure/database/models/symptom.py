@@ -27,8 +27,6 @@ class Symptom(Base, UUIDMixin, TimestampMixin):
         "ConditionSymptom", back_populates="symptom", cascade="all, delete-orphan"
     )
 
-    __table_args__ = (Index("ix_symptoms_name", "name"),)
-
     def __repr__(self) -> str:
         """String representation."""
         return f"<Symptom(id={self.id}, name={self.name})>"
