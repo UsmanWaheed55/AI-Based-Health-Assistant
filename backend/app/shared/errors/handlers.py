@@ -71,7 +71,7 @@ async def application_exception_handler(
         status_code=status_code,
         content=error_response.model_dump(mode="json"),
     )
-    
+
     # Add CORS headers for error responses
     origin = request.headers.get("origin")
     if origin:
@@ -79,7 +79,7 @@ async def application_exception_handler(
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Methods"] = "*"
         response.headers["Access-Control-Allow-Headers"] = "*"
-    
+
     return response
 
 
@@ -115,7 +115,7 @@ async def validation_error_handler(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content=error_response.model_dump(mode="json"),
     )
-    
+
     # Add CORS headers for error responses
     origin = request.headers.get("origin")
     if origin:
@@ -123,7 +123,7 @@ async def validation_error_handler(
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Methods"] = "*"
         response.headers["Access-Control-Allow-Headers"] = "*"
-    
+
     return response
 
 
@@ -156,7 +156,7 @@ async def general_exception_handler(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content=error_response.model_dump(mode="json"),
     )
-    
+
     # Add CORS headers manually for error responses
     origin = request.headers.get("origin")
     if origin:
@@ -164,7 +164,7 @@ async def general_exception_handler(
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Methods"] = "*"
         response.headers["Access-Control-Allow-Headers"] = "*"
-    
+
     return response
 
 

@@ -107,20 +107,18 @@ async def get_symptom_check_history(
     """
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
+
     from app.infrastructure.database.models.symptom_check import SymptomCheck
-    from app.infrastructure.database.models.condition import Condition
     from app.presentation.schemas.symptom_check import ConditionMatch
 
     # Get all checks for this user with predictions
     stmt = (
         select(SymptomCheck)
         .where(SymptomCheck.user_id == current_user.id)
-        .options(
-            selectinload(SymptomCheck.predictions).selectinload(Prediction.condition)
-        )
+        .options(selectinload(SymptomCheck.predictions).selectinload(Prediction.condition))
         .order_by(SymptomCheck.created_at.desc())
     )
-    
+
     result = await db.execute(stmt)
     checks = result.scalars().all()
 
@@ -141,7 +139,7 @@ async def get_symptom_check_history(
                         matched_symptoms=[],  # Historical data - symptoms already in check
                     )
                 )
-        
+
         responses.append(
             SymptomCheckResponse(
                 id=check.id,
@@ -154,7 +152,7 @@ async def get_symptom_check_history(
                 created_at=check.created_at,
             )
         )
-    
+
     return responses
 
 

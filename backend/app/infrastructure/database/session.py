@@ -35,7 +35,7 @@ async def init_database() -> None:
 
     engine = create_async_engine(settings.database_url, **engine_kwargs)
 
-   # Explicitly import all model modules so SQLAlchemy registers every table
+    # Explicitly import all model modules so SQLAlchemy registers every table
     from app.infrastructure.database.models import (  # noqa: F401
         emergency_rule,
         prediction,

@@ -5,7 +5,8 @@ import uuid
 from typing import Any
 
 from sqlalchemy import String, TypeDecorator
-from sqlalchemy.dialects.postgresql import ARRAY as PG_ARRAY, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import ARRAY as PG_ARRAY
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 
 class GUID(TypeDecorator):

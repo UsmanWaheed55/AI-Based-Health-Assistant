@@ -15,7 +15,6 @@ from app.presentation.schemas.auth import (
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
-    UserResponse,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
