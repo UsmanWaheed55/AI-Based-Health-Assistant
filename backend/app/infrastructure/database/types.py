@@ -73,7 +73,18 @@ class StringArray(TypeDecorator):
         if value is None:
             return None
         if dialect.name == "postgresql":
-            return value
+            # PostgreSQL returns list[str] directly
+            if isinstance(value, list):
+                return value
+            # Shouldn't happen, but handle gracefully
+            return None
+        # SQLite stores as JSON string
         if isinstance(value, list):
             return value
-        return json.loads(value)
+        if isinstance(value, str):
+            parsed = json.loads(value)
+            # Ensure we return list[str] or None
+            if isinstance(parsed, list):
+                return parsed
+            return None
+        return None
