@@ -23,7 +23,7 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 
 @router.post(
     "/register",
-    response_model=UserResponse,
+    response_model=dict,
     status_code=status.HTTP_201_CREATED,
     summary="Register new user",
     description="Register a new user account",
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 async def register(
     user_data: UserRegisterRequest,
     db: Annotated[AsyncSession, Depends(get_database)],
-) -> User:
+) -> dict:
     """Register a new user.
 
     Args:
@@ -39,10 +39,10 @@ async def register(
         db: Database session
 
     Returns:
-        Created user
+        Created user as dict
 
     Raises:
-        HTTPException: If email already exists
+        HTTPException: If email already registered
     """
     # Check if user already exists
     result = await db.execute(select(User).where(User.email == user_data.email))
@@ -72,7 +72,15 @@ async def register(
             detail="Email already registered",
         ) from e
 
-    return user
+    # Return as dict to avoid serialization issues
+    return {
+        "id": str(user.id),
+        "email": user.email,
+        "full_name": user.full_name,
+        "role": user.role.value,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+    }
 
 
 @router.post(

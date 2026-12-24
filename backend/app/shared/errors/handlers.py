@@ -67,10 +67,20 @@ async def application_exception_handler(
         status_code=status.HTTP_400_BAD_REQUEST,
     )
 
-    return JSONResponse(
+    response = JSONResponse(
         status_code=status_code,
         content=error_response.model_dump(mode="json"),
     )
+    
+    # Add CORS headers for error responses
+    origin = request.headers.get("origin")
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+    
+    return response
 
 
 async def validation_error_handler(
@@ -101,10 +111,20 @@ async def validation_error_handler(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
     )
 
-    return JSONResponse(
+    response = JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content=error_response.model_dump(mode="json"),
     )
+    
+    # Add CORS headers for error responses
+    origin = request.headers.get("origin")
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+    
+    return response
 
 
 async def general_exception_handler(
@@ -115,7 +135,7 @@ async def general_exception_handler(
     request_id = get_or_create_request_id(request)
 
     logger.error(
-        f"Unexpected error: {type(exc).__name__}",
+        f"Unexpected error: {type(exc).__name__}: {str(exc)}",
         extra={"request_id": request_id},
         exc_info=exc,
     )
@@ -131,10 +151,21 @@ async def general_exception_handler(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
 
-    return JSONResponse(
+    # Create response with CORS headers
+    response = JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content=error_response.model_dump(mode="json"),
     )
+    
+    # Add CORS headers manually for error responses
+    origin = request.headers.get("origin")
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = "*"  # Allow all for now
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+    
+    return response
 
 
 def register_exception_handlers(app: FastAPI) -> None:

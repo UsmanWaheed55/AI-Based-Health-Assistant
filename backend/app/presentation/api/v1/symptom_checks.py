@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.services.symptom_analysis_service import SymptomAnalysisService
+from app.infrastructure.database.models.prediction import Prediction
 from app.presentation.dependencies import get_database
 from app.presentation.dependencies.auth import CurrentUser
 from app.presentation.schemas.symptom_check import (
@@ -99,36 +100,62 @@ async def get_symptom_check_history(
         db: Database session
 
     Returns:
-        List of symptom checks
+        List of symptom checks with predictions
 
     Raises:
         HTTPException: If error occurs
     """
     from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
     from app.infrastructure.database.models.symptom_check import SymptomCheck
+    from app.infrastructure.database.models.condition import Condition
+    from app.presentation.schemas.symptom_check import ConditionMatch
 
-    # Get all checks for this user
-    stmt = select(SymptomCheck).where(
-        SymptomCheck.user_id == current_user.id
-    ).order_by(SymptomCheck.created_at.desc())
+    # Get all checks for this user with predictions
+    stmt = (
+        select(SymptomCheck)
+        .where(SymptomCheck.user_id == current_user.id)
+        .options(
+            selectinload(SymptomCheck.predictions).selectinload(Prediction.condition)
+        )
+        .order_by(SymptomCheck.created_at.desc())
+    )
     
     result = await db.execute(stmt)
     checks = result.scalars().all()
 
-    # Convert to response format
-    return [
-        SymptomCheckResponse(
-            id=check.id,
-            user_id=check.user_id,
-            reported_symptoms=check.reported_symptoms,
-            is_emergency=False,  # Historical data, don't recalculate
-            emergency_alert=None,
-            possible_conditions=[],  # Don't recalculate conditions
-            medical_disclaimer="Historical record - consult a healthcare provider for current assessment.",
-            created_at=check.created_at,
+    # Convert to response format with predictions
+    responses = []
+    for check in checks:
+        # Convert predictions to condition matches
+        possible_conditions = []
+        for prediction in sorted(check.predictions, key=lambda p: p.confidence_score, reverse=True):
+            if prediction.condition:
+                possible_conditions.append(
+                    ConditionMatch(
+                        condition_id=prediction.condition.id,  # Already a UUID
+                        condition_name=prediction.condition.name,
+                        common_name=prediction.condition.common_name,
+                        confidence_score=prediction.confidence_score,
+                        severity=prediction.condition.severity.value,
+                        matched_symptoms=[],  # Historical data - symptoms already in check
+                    )
+                )
+        
+        responses.append(
+            SymptomCheckResponse(
+                id=check.id,
+                user_id=check.user_id,
+                reported_symptoms=check.reported_symptoms,
+                is_emergency=False,  # Historical data - stored separately if needed
+                emergency_alert=None,
+                possible_conditions=possible_conditions,
+                medical_disclaimer="Historical record - consult a healthcare provider for current assessment.",
+                created_at=check.created_at,
+            )
         )
-        for check in checks
-    ]
+    
+    return responses
 
 
 @router.get(

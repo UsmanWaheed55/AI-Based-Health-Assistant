@@ -54,10 +54,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # CORS middleware
+    # CORS middleware - MUST be added before other middleware
+    # Temporarily using wildcard for debugging
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins_list,
+        allow_origins=["*"],  # Allow all origins for now
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

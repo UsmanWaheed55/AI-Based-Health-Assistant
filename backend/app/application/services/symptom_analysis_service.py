@@ -102,19 +102,42 @@ class SymptomAnalysisService:
         Returns:
             Symptom check response with conditions and emergency alerts
         """
-        # Normalize and validate symptoms against seeded data
+        # Normalize symptoms FIRST - handle both "chest pain" and "chest_pain" formats
         normalized_symptoms = [self._normalize_symptom_name(s) for s in request.symptoms]
+        
+        # CRITICAL SAFETY CHECK: Check for emergency symptoms BEFORE anything else
+        emergency_alert = self._check_emergency_symptoms(normalized_symptoms)
+        
+        # Create symptom check record immediately (for audit trail)
+        symptom_check = SymptomCheck(
+            user_id=user_id,
+            reported_symptoms=request.symptoms,
+            session_data=json.dumps({
+                "raw_input": request.model_dump(),
+                "normalized_symptoms": normalized_symptoms,
+                "emergency_detected": emergency_alert is not None,
+            }),
+        )
+        saved_check = await self.symptom_check_repo.create(symptom_check)
+        
+        # If emergency detected, return IMMEDIATELY without further processing
+        if emergency_alert:
+            return SymptomCheckResponse(
+                id=saved_check.id,
+                user_id=saved_check.user_id,
+                reported_symptoms=saved_check.reported_symptoms,
+                is_emergency=True,
+                emergency_alert=emergency_alert,
+                possible_conditions=[],  # Don't show regular conditions during emergency
+                medical_disclaimer=MEDICAL_DISCLAIMER,
+                created_at=saved_check.created_at,
+            )
+        
+        # No emergency - continue with normal symptom analysis
         matched_symptoms = await self.symptom_repo.find_by_names(normalized_symptoms)
 
         if not matched_symptoms:
-            # No recognized symptoms - still create a record but with empty results
-            symptom_check = SymptomCheck(
-                user_id=user_id,
-                reported_symptoms=request.symptoms,
-                session_data=json.dumps({"raw_input": request.model_dump()}),
-            )
-            saved_check = await self.symptom_check_repo.create(symptom_check)
-
+            # No recognized symptoms - update record and return empty results
             return SymptomCheckResponse(
                 id=saved_check.id,
                 user_id=saved_check.user_id,
@@ -130,57 +153,8 @@ class SymptomAnalysisService:
         symptom_ids = [s.id for s in matched_symptoms]
         condition_matches = await self.condition_repo.find_by_symptom_ids(symptom_ids)
 
-        # Rank conditions FIRST to determine which are likely
+        # Rank conditions
         ranked_conditions = self._rank_conditions(condition_matches, matched_symptoms)
-
-        # SAFETY FIRST: Check for emergency rules only for high-confidence matches
-        # Only check top 2 conditions with:
-        # - Confidence >= 0.5 (reasonably confident match)
-        # - At least 2 matched symptoms (avoid false positives from single symptom)
-        high_confidence_conditions = [
-            cond for cond in ranked_conditions[:2] 
-            if cond.confidence_score >= 0.5 and len(cond.matched_symptoms) >= 2
-        ]
-        condition_ids_for_emergency = [cond.condition_id for cond in high_confidence_conditions]
-        
-        emergency_rules = await self.emergency_rule_repo.find_active_by_condition_ids(
-            condition_ids_for_emergency
-        )
-
-        # Create symptom check record
-        symptom_check = SymptomCheck(
-            user_id=user_id,
-            reported_symptoms=request.symptoms,
-            session_data=json.dumps(
-                {
-                    "raw_input": request.model_dump(),
-                    "matched_symptoms": [s.name for s in matched_symptoms],
-                    "matched_symptom_count": len(matched_symptoms),
-                }
-            ),
-        )
-        saved_check = await self.symptom_check_repo.create(symptom_check)
-
-        # If emergency detected, return emergency response immediately
-        if emergency_rules:
-            most_urgent_rule = emergency_rules[0]  # Already sorted by urgency
-            return SymptomCheckResponse(
-                id=saved_check.id,
-                user_id=saved_check.user_id,
-                reported_symptoms=saved_check.reported_symptoms,
-                is_emergency=True,
-                emergency_alert=EmergencyAlert(
-                    rule_name=most_urgent_rule.rule_name,
-                    urgency=most_urgent_rule.urgency.value,
-                    warning=most_urgent_rule.description,
-                    action_required=most_urgent_rule.action_required,
-                ),
-                possible_conditions=[],  # Don't show regular conditions during emergency
-                medical_disclaimer=MEDICAL_DISCLAIMER,
-                created_at=saved_check.created_at,
-            )
-
-        # No emergency - return ranked conditions
 
         # Optional: Enhance with ML predictions if available
         ml_predictions = None
@@ -188,14 +162,13 @@ class SymptomAnalysisService:
         if self.ml_service and self.ml_service.is_available:
             try:
                 ml_results = self.ml_service.predict_top_k(normalized_symptoms, k=3)
-                # Convert ML results to ConditionMatch format
                 ml_predictions = [
                     ConditionMatch(
-                        condition_id=UUID("00000000-0000-0000-0000-000000000000"),  # Placeholder
+                        condition_id=UUID("00000000-0000-0000-0000-000000000000"),
                         condition_name=result.condition_name,
                         common_name=None,
                         confidence_score=round(result.score, 2),
-                        severity="unknown",  # ML doesn't have severity context
+                        severity="unknown",
                         matched_symptoms=normalized_symptoms,
                     )
                     for result in ml_results
@@ -229,6 +202,138 @@ class SymptomAnalysisService:
             medical_disclaimer=MEDICAL_DISCLAIMER,
             created_at=saved_check.created_at,
         )
+    
+    def _check_emergency_symptoms(self, normalized_symptoms: list[str]) -> EmergencyAlert | None:
+        """Check if any symptoms indicate an emergency situation.
+        
+        CRITICAL SAFETY: This checks for life-threatening symptoms BEFORE
+        any condition matching or ML processing.
+        
+        Args:
+            normalized_symptoms: List of normalized symptom names
+            
+        Returns:
+            EmergencyAlert if emergency detected, None otherwise
+        """
+        # Convert to set for O(1) lookup
+        symptom_set = set(normalized_symptoms)
+        
+        # CRITICAL: Chest pain - possible heart attack or cardiac emergency
+        chest_pain_variants = {
+            "chest_pain",
+            "chest_discomfort", 
+            "tight_chest",
+            "chest_pressure",
+            "crushing_chest_pain",
+        }
+        if symptom_set & chest_pain_variants:  # Set intersection
+            return EmergencyAlert(
+                rule_name="Cardiac Emergency - Chest Pain",
+                urgency="EMERGENCY",
+                warning="Chest pain can be a sign of a heart attack or other serious cardiac condition. This requires immediate medical evaluation.",
+                action_required="🚨 CALL 911 OR GO TO THE NEAREST EMERGENCY ROOM IMMEDIATELY. Do not drive yourself. If alone, call emergency services first. If with others, have someone drive you while you call 911.",
+            )
+        
+        # CRITICAL: Shortness of breath - possible respiratory emergency
+        breathing_variants = {
+            "shortness_of_breath",
+            "difficulty_breathing",
+            "cant_breathe",
+            "gasping_for_air",
+            "breathing_difficulty",
+            "dyspnea",
+        }
+        if symptom_set & breathing_variants:
+            return EmergencyAlert(
+                rule_name="Respiratory Emergency - Breathing Difficulty",
+                urgency="EMERGENCY", 
+                warning="Severe difficulty breathing can indicate a life-threatening respiratory emergency including asthma attack, allergic reaction, heart failure, or pulmonary embolism.",
+                action_required="🚨 CALL 911 IMMEDIATELY. If you have an inhaler prescribed for breathing emergencies, use it now. Sit upright and try to stay calm. Do not lie down.",
+            )
+        
+        # CRITICAL: Stroke symptoms
+        stroke_variants = {
+            "face_drooping",
+            "arm_weakness",
+            "slurred_speech",
+            "sudden_confusion",
+            "sudden_vision_loss",
+            "sudden_severe_headache",
+        }
+        if symptom_set & stroke_variants:
+            return EmergencyAlert(
+                rule_name="Possible Stroke - FAST Alert",
+                urgency="EMERGENCY",
+                warning="These symptoms may indicate a stroke. Time is critical - brain cells die every minute without treatment.",
+                action_required="🚨 CALL 911 IMMEDIATELY. Note the time symptoms started. Do not drive. F.A.S.T: Face drooping, Arm weakness, Speech difficulty, Time to call 911.",
+            )
+        
+        # CRITICAL: Severe bleeding
+        bleeding_variants = {
+            "severe_bleeding",
+            "uncontrolled_bleeding",
+            "heavy_bleeding",
+            "bleeding_wont_stop",
+        }
+        if symptom_set & bleeding_variants:
+            return EmergencyAlert(
+                rule_name="Severe Bleeding Emergency",
+                urgency="EMERGENCY",
+                warning="Severe or uncontrolled bleeding can lead to shock and death if not treated immediately.",
+                action_required="🚨 CALL 911 NOW. Apply direct pressure to the wound with a clean cloth. Do not remove the cloth if it becomes soaked - add more on top. Keep pressure until help arrives.",
+            )
+        
+        # CRITICAL: Severe allergic reaction
+        allergic_variants = {
+            "throat_swelling",
+            "tongue_swelling",
+            "severe_rash",
+            "hives",
+            "facial_swelling",
+            "anaphylaxis",
+        }
+        if symptom_set & allergic_variants:
+            # Check if combined with breathing issues for anaphylaxis
+            if symptom_set & breathing_variants:
+                return EmergencyAlert(
+                    rule_name="Anaphylaxis - Severe Allergic Reaction",
+                    urgency="EMERGENCY",
+                    warning="Anaphylaxis is a life-threatening allergic reaction that can cause airway closure and death within minutes.",
+                    action_required="🚨 CALL 911 IMMEDIATELY. Use EpiPen if available (inject into outer thigh). Lie down with legs elevated unless having trouble breathing. Do not stand up quickly.",
+                )
+        
+        # CRITICAL: Loss of consciousness
+        consciousness_variants = {
+            "unconscious",
+            "passed_out",
+            "loss_of_consciousness",
+            "fainting",
+            "unresponsive",
+        }
+        if symptom_set & consciousness_variants:
+            return EmergencyAlert(
+                rule_name="Loss of Consciousness Emergency",
+                urgency="EMERGENCY",
+                warning="Loss of consciousness can indicate serious medical emergency including heart attack, stroke, severe bleeding, or other life-threatening conditions.",
+                action_required="🚨 CALL 911 IMMEDIATELY. If person is unconscious, check if breathing. If not breathing normally, start CPR if trained. Place in recovery position if breathing.",
+            )
+        
+        # CRITICAL: Seizure
+        seizure_variants = {
+            "seizure",
+            "convulsions",
+            "uncontrolled_shaking",
+            "epileptic_fit",
+        }
+        if symptom_set & seizure_variants:
+            return EmergencyAlert(
+                rule_name="Seizure Emergency",
+                urgency="EMERGENCY",
+                warning="Seizures require immediate medical attention, especially if this is the first seizure or lasts more than 5 minutes.",
+                action_required="🚨 CALL 911. Keep person safe - move objects away. Do not restrain or put anything in mouth. Time the seizure. After seizure, place in recovery position.",
+            )
+        
+        return None
 
     def _rank_conditions(
         self,
