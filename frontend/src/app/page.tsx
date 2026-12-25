@@ -115,19 +115,19 @@ export default function Home() {
 
   if (!user) {
     return (
-      <main className="auth-background flex items-center justify-center min-h-screen p-4">
+      <main className="auth-background flex items-center justify-center min-h-screen py-6 px-4 lg:py-4">
         <div className="w-full max-w-6xl">
           {/* Split Screen Container */}
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-[0_10px_40px_rgba(15,23,42,0.08)] overflow-hidden lg:grid lg:grid-cols-2 lg:min-h-[600px]">
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-[0_10px_40px_rgba(15,23,42,0.08)] overflow-hidden lg:grid lg:grid-cols-2 lg:min-h-[580px]">
             
             {/* Left Side - Hero & Benefits */}
-            <div className="hidden lg:flex lg:flex-col lg:justify-center p-12 bg-gradient-to-br from-[#F0FDFA] to-white relative overflow-hidden">
+            <div className="hidden lg:flex lg:flex-col lg:justify-center p-10 bg-gradient-to-br from-[#F0FDFA] to-white relative overflow-hidden">
               {/* Decorative circle */}
               <div className="absolute top-0 right-0 w-64 h-64 bg-[#0D9488]/5 rounded-full -translate-y-32 translate-x-32"></div>
               
               {/* Brand */}
-              <div className="relative z-10 mb-8">
-                <div className="flex items-center gap-2 mb-6">
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-5">
                   <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0D9488]">
                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -137,15 +137,15 @@ export default function Home() {
                 </div>
 
                 {/* Headline */}
-                <h1 className="text-[36px] font-bold text-[#0F172A] leading-tight mb-4">
+                <h1 className="text-[36px] font-bold text-[#0F172A] leading-tight mb-3">
                   Your health,<br />understood better
                 </h1>
-                <p className="text-[16px] text-[#475569] leading-relaxed mb-8 max-w-md">
+                <p className="text-[15px] text-[#475569] leading-relaxed mb-6 max-w-md">
                   Get personalized health insights powered by AI. Check symptoms, understand conditions, and take control of your wellbeing.
                 </p>
 
                 {/* Benefits */}
-                <div className="space-y-4 mb-10">
+                <div className="space-y-3 mb-6">
                   {[
                     { icon: '✓', text: 'Personalized insights' },
                     { icon: '✓', text: 'Private & secure' },
@@ -160,42 +160,42 @@ export default function Home() {
                   ))}
                 </div>
 
-                {/* Illustration */}
-                <div className="relative">
-                  <svg className="w-full max-w-md" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Illustration - Enhanced with Card */}
+                <div className="bg-[#F0FDFA] border border-[#CCFBF1] rounded-2xl p-6 shadow-[0_8px_24px_rgba(13,148,136,0.08)]">
+                  <svg className="w-full max-w-md mx-auto" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
                     {/* Background cards with 3D effect */}
-                    <rect x="30" y="80" width="320" height="180" rx="16" fill="#FFFFFF" opacity="0.6"/>
-                    <rect x="40" y="60" width="320" height="180" rx="16" fill="#FFFFFF" opacity="0.8"/>
+                    <rect x="30" y="70" width="320" height="170" rx="16" fill="#FFFFFF" opacity="0.6"/>
+                    <rect x="40" y="50" width="320" height="170" rx="16" fill="#FFFFFF" opacity="0.8"/>
                     
                     {/* Main card */}
-                    <rect x="50" y="40" width="320" height="180" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1"/>
+                    <rect x="50" y="30" width="320" height="170" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1"/>
                     
                     {/* Heart rate line */}
-                    <path d="M 80 120 L 120 120 L 140 100 L 160 140 L 180 100 L 200 120 L 340 120" 
+                    <path d="M 80 110 L 120 110 L 140 90 L 160 130 L 180 90 L 200 110 L 340 110" 
                           stroke="#0D9488" strokeWidth="3" strokeLinecap="round" fill="none"/>
                     
                     {/* Heart icon */}
-                    <circle cx="210" cy="100" r="24" fill="#0D9488" opacity="0.1"/>
-                    <path d="M 210 108 C 210 108 198 98 198 90 C 198 85 201 82 205 82 C 208 82 210 84 210 84 C 210 84 212 82 215 82 C 219 82 222 85 222 90 C 222 98 210 108 210 108 Z" 
+                    <circle cx="210" cy="90" r="24" fill="#0D9488" opacity="0.1"/>
+                    <path d="M 210 98 C 210 98 198 88 198 80 C 198 75 201 72 205 72 C 208 72 210 74 210 74 C 210 74 212 72 215 72 C 219 72 222 75 222 80 C 222 88 210 98 210 98 Z" 
                           fill="#0D9488"/>
                     
                     {/* Decorative dots */}
-                    <circle cx="90" cy="160" r="4" fill="#0D9488" opacity="0.3"/>
-                    <circle cx="310" cy="80" r="4" fill="#0D9488" opacity="0.3"/>
+                    <circle cx="90" cy="150" r="4" fill="#0D9488" opacity="0.3"/>
+                    <circle cx="310" cy="70" r="4" fill="#0D9488" opacity="0.3"/>
                     
                     {/* Stats bars */}
-                    <rect x="80" y="150" width="80" height="8" rx="4" fill="#E6FFFA"/>
-                    <rect x="80" y="150" width="60" height="8" rx="4" fill="#0D9488"/>
+                    <rect x="80" y="140" width="80" height="8" rx="4" fill="#E6FFFA"/>
+                    <rect x="80" y="140" width="60" height="8" rx="4" fill="#0D9488"/>
                     
-                    <rect x="80" y="170" width="100" height="8" rx="4" fill="#E6FFFA"/>
-                    <rect x="80" y="170" width="75" height="8" rx="4" fill="#14B8A6"/>
+                    <rect x="80" y="160" width="100" height="8" rx="4" fill="#E6FFFA"/>
+                    <rect x="80" y="160" width="75" height="8" rx="4" fill="#14B8A6"/>
                   </svg>
                 </div>
               </div>
             </div>
 
             {/* Right Side - Auth Form */}
-            <div className="flex items-center justify-center p-6 lg:p-12">
+            <div className="flex items-center justify-center p-6 lg:p-8">
               <div className="w-full max-w-md">
                 {/* Mobile brand (shows only on mobile) */}
                 <div className="lg:hidden flex items-center justify-center gap-2 mb-8">
@@ -207,14 +207,14 @@ export default function Home() {
                   <span className="text-[20px] font-bold text-[#0D9488]">AI Health</span>
                 </div>
 
-                {/* Card header - desktop brand */}
-                <div className="hidden lg:flex items-center gap-2 mb-6">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0D9488]">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
-                  </div>
-                  <span className="text-[18px] font-bold text-[#0D9488]">AI Health</span>
+                {/* Card header - Dynamic heading based on mode */}
+                <div className="mb-6">
+                  <h2 className="text-[24px] font-bold text-[#0F172A] mb-1">
+                    {authMode === 'login' ? 'Welcome back' : 'Create your account'}
+                  </h2>
+                  <p className="text-[14px] text-[#475569]">
+                    {authMode === 'login' ? 'Sign in to continue' : 'Start your personalized health check'}
+                  </p>
                 </div>
 
                 {/* Tab Switcher */}
@@ -245,12 +245,12 @@ export default function Home() {
                 <form onSubmit={handleAuth} className="space-y-4">
                   {authMode === 'register' && (
                     <div>
-                      <label className="block text-[13px] font-medium text-[#0F172A] mb-1.5">Full Name</label>
+                      <label className="block text-[13px] font-medium text-[#334155] mb-1.5">Full Name</label>
                       <input
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        className="w-full px-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        className="w-full px-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-[#94A3B8]"
                         placeholder="Enter your full name"
                         required
                       />
@@ -258,7 +258,7 @@ export default function Home() {
                   )}
 
                   <div>
-                    <label className="block text-[13px] font-medium text-[#0F172A] mb-1.5">Email Address</label>
+                    <label className="block text-[13px] font-medium text-[#334155] mb-1.5">Email Address</label>
                     <div className="relative">
                       <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -269,7 +269,7 @@ export default function Home() {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-11 pr-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        className="w-full pl-11 pr-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-[#94A3B8]"
                         placeholder="you@example.com"
                         required
                       />
@@ -278,7 +278,7 @@ export default function Home() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-[13px] font-medium text-[#0F172A]">Password</label>
+                      <label className="block text-[13px] font-medium text-[#334155]">Password</label>
                       {authMode === 'login' && (
                         <button
                           type="button"
@@ -299,7 +299,7 @@ export default function Home() {
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-11 pr-11 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        className="w-full pl-11 pr-11 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-[#94A3B8]"
                         placeholder="••••••••"
                         required
                         minLength={8}
@@ -344,12 +344,12 @@ export default function Home() {
                     )}
                   </button>
 
-                  {/* Privacy note */}
+                  {/* Privacy note - Enhanced visibility */}
                   <div className="flex items-center justify-center gap-2 pt-2">
-                    <svg className="w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    <svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <p className="text-[11px] text-[#64748B]">Your health data stays private and secure.</p>
+                    <p className="text-[12px] text-[#475569] font-medium">Your health data stays private and secure.</p>
                   </div>
                 </form>
               </div>
