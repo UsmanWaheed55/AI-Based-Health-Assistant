@@ -12,6 +12,7 @@ export default function Home() {
   const [fullName, setFullName] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Symptom check state
   const [symptoms, setSymptoms] = useState<string[]>([]);
@@ -114,98 +115,245 @@ export default function Home() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4 bg-[#F8FAFC]">
-        <div className="w-full max-w-md">
-          <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-8">
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-[#0D9488] mb-3">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
+      <main className="auth-background flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-6xl">
+          {/* Split Screen Container */}
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-[0_10px_40px_rgba(15,23,42,0.08)] overflow-hidden lg:grid lg:grid-cols-2 lg:min-h-[600px]">
+            
+            {/* Left Side - Hero & Benefits */}
+            <div className="hidden lg:flex lg:flex-col lg:justify-center p-12 bg-gradient-to-br from-[#F0FDFA] to-white relative overflow-hidden">
+              {/* Decorative circle */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-[#0D9488]/5 rounded-full -translate-y-32 translate-x-32"></div>
+              
+              {/* Brand */}
+              <div className="relative z-10 mb-8">
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0D9488]">
+                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <span className="text-[20px] font-bold text-[#0D9488]">AI Health</span>
+                </div>
+
+                {/* Headline */}
+                <h1 className="text-[36px] font-bold text-[#0F172A] leading-tight mb-4">
+                  Your health,<br />understood better
+                </h1>
+                <p className="text-[16px] text-[#475569] leading-relaxed mb-8 max-w-md">
+                  Get personalized health insights powered by AI. Check symptoms, understand conditions, and take control of your wellbeing.
+                </p>
+
+                {/* Benefits */}
+                <div className="space-y-4 mb-10">
+                  {[
+                    { icon: '✓', text: 'Personalized insights' },
+                    { icon: '✓', text: 'Private & secure' },
+                    { icon: '✓', text: '24/7 AI support' }
+                  ].map((benefit, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#0D9488] text-white text-sm font-bold">
+                        {benefit.icon}
+                      </div>
+                      <span className="text-[15px] text-[#0F172A] font-medium">{benefit.text}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Illustration */}
+                <div className="relative">
+                  <svg className="w-full max-w-md" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    {/* Background cards with 3D effect */}
+                    <rect x="30" y="80" width="320" height="180" rx="16" fill="#FFFFFF" opacity="0.6"/>
+                    <rect x="40" y="60" width="320" height="180" rx="16" fill="#FFFFFF" opacity="0.8"/>
+                    
+                    {/* Main card */}
+                    <rect x="50" y="40" width="320" height="180" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1"/>
+                    
+                    {/* Heart rate line */}
+                    <path d="M 80 120 L 120 120 L 140 100 L 160 140 L 180 100 L 200 120 L 340 120" 
+                          stroke="#0D9488" strokeWidth="3" strokeLinecap="round" fill="none"/>
+                    
+                    {/* Heart icon */}
+                    <circle cx="210" cy="100" r="24" fill="#0D9488" opacity="0.1"/>
+                    <path d="M 210 108 C 210 108 198 98 198 90 C 198 85 201 82 205 82 C 208 82 210 84 210 84 C 210 84 212 82 215 82 C 219 82 222 85 222 90 C 222 98 210 108 210 108 Z" 
+                          fill="#0D9488"/>
+                    
+                    {/* Decorative dots */}
+                    <circle cx="90" cy="160" r="4" fill="#0D9488" opacity="0.3"/>
+                    <circle cx="310" cy="80" r="4" fill="#0D9488" opacity="0.3"/>
+                    
+                    {/* Stats bars */}
+                    <rect x="80" y="150" width="80" height="8" rx="4" fill="#E6FFFA"/>
+                    <rect x="80" y="150" width="60" height="8" rx="4" fill="#0D9488"/>
+                    
+                    <rect x="80" y="170" width="100" height="8" rx="4" fill="#E6FFFA"/>
+                    <rect x="80" y="170" width="75" height="8" rx="4" fill="#14B8A6"/>
+                  </svg>
+                </div>
               </div>
-              <h1 className="text-[26px] font-bold text-[#0F172A] tracking-tight leading-tight">
-                AI Health Assistant
-              </h1>
-              <p className="text-sm text-[#64748B] mt-1">Your intelligent health companion</p>
             </div>
 
-            <div className="flex gap-2 mb-6 p-1 bg-[#F1F5F9] rounded-lg">
-              <button
-                onClick={() => setAuthMode('login')}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
-                  authMode === 'login'
-                    ? 'bg-white text-[#0D9488] shadow-sm'
-                    : 'text-[#64748B] hover:text-[#475569]'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => setAuthMode('register')}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
-                  authMode === 'register'
-                    ? 'bg-white text-[#0D9488] shadow-sm'
-                    : 'text-[#64748B] hover:text-[#475569]'
-                }`}
-              >
-                Register
-              </button>
+            {/* Right Side - Auth Form */}
+            <div className="flex items-center justify-center p-6 lg:p-12">
+              <div className="w-full max-w-md">
+                {/* Mobile brand (shows only on mobile) */}
+                <div className="lg:hidden flex items-center justify-center gap-2 mb-8">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0D9488]">
+                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <span className="text-[20px] font-bold text-[#0D9488]">AI Health</span>
+                </div>
+
+                {/* Card header - desktop brand */}
+                <div className="hidden lg:flex items-center gap-2 mb-6">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0D9488]">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <span className="text-[18px] font-bold text-[#0D9488]">AI Health</span>
+                </div>
+
+                {/* Tab Switcher */}
+                <div className="flex gap-2 mb-6 p-1 bg-[#F1F5F9] rounded-lg">
+                  <button
+                    onClick={() => setAuthMode('login')}
+                    className={`flex-1 py-2.5 px-4 rounded-md text-[14px] font-semibold transition-all ${
+                      authMode === 'login'
+                        ? 'bg-white text-[#0D9488] shadow-sm'
+                        : 'text-[#64748B] hover:text-[#475569]'
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => setAuthMode('register')}
+                    className={`flex-1 py-2.5 px-4 rounded-md text-[14px] font-semibold transition-all ${
+                      authMode === 'register'
+                        ? 'bg-white text-[#0D9488] shadow-sm'
+                        : 'text-[#64748B] hover:text-[#475569]'
+                    }`}
+                  >
+                    Register
+                  </button>
+                </div>
+
+                {/* Auth Form */}
+                <form onSubmit={handleAuth} className="space-y-4">
+                  {authMode === 'register' && (
+                    <div>
+                      <label className="block text-[13px] font-medium text-[#0F172A] mb-1.5">Full Name</label>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="w-full px-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        placeholder="Enter your full name"
+                        required
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-[13px] font-medium text-[#0F172A] mb-1.5">Email Address</label>
+                    <div className="relative">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                        </svg>
+                      </div>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full pl-11 pr-4 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        placeholder="you@example.com"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-[13px] font-medium text-[#0F172A]">Password</label>
+                      {authMode === 'login' && (
+                        <button
+                          type="button"
+                          className="text-[12px] text-[#0D9488] hover:text-[#0F766E] font-medium"
+                          onClick={() => alert('Password reset functionality coming soon!')}
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                      </div>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full pl-11 pr-11 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
+                        placeholder="••••••••"
+                        required
+                        minLength={8}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#64748B] transition-colors"
+                      >
+                        {showPassword ? (
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                          </svg>
+                        ) : (
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {authError && (
+                    <div className="text-[13px] text-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg border border-[#FEE2E2]">
+                      {authError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full bg-[#0D9488] text-white py-3 px-4 rounded-lg hover:bg-[#0F766E] disabled:bg-[#CBD5E1] disabled:cursor-not-allowed font-semibold text-[14px] transition-all shadow-sm"
+                  >
+                    {authLoading ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <div className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-current border-r-transparent"></div>
+                        Processing...
+                      </span>
+                    ) : (
+                      authMode === 'login' ? 'Sign In' : 'Create Account'
+                    )}
+                  </button>
+
+                  {/* Privacy note */}
+                  <div className="flex items-center justify-center gap-2 pt-2">
+                    <svg className="w-4 h-4 text-[#94A3B8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <p className="text-[11px] text-[#64748B]">Your health data stays private and secure.</p>
+                  </div>
+                </form>
+              </div>
             </div>
-
-            <form onSubmit={handleAuth} className="space-y-4">
-              {authMode === 'register' && (
-                <div>
-                  <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Full Name</label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
-                    placeholder="Enter your full name"
-                    required
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
-                  placeholder="you@example.com"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
-                  placeholder="••••••••"
-                  required
-                  minLength={8}
-                />
-              </div>
-
-              {authError && (
-                <div className="text-sm text-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg border border-[#FEE2E2]">
-                  {authError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full bg-[#0D9488] text-white py-2.5 px-4 rounded-lg hover:bg-[#0F766E] disabled:bg-[#CBD5E1] disabled:cursor-not-allowed font-medium text-[14px] transition-all"
-              >
-                {authLoading ? 'Processing...' : authMode === 'login' ? 'Sign In' : 'Create Account'}
-              </button>
-            </form>
           </div>
         </div>
       </main>

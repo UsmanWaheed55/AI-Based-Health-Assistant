@@ -7,6 +7,7 @@
 :root {
   /* Modern Medical Teal & Slate Color Palette */
   --app-bg: #F8FAFC;
+  --auth-bg: #FAF9F6;
   --card-bg: #FFFFFF;
   --card-border: #E2E8F0;
   --primary: #0D9488;
@@ -34,6 +35,51 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Auth page gradient background with abstract shapes */
+.auth-background {
+  position: relative;
+  background: linear-gradient(135deg, #FAF9F6 0%, #F0FDFA 50%, #E6FFFA 100%);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.auth-background::before,
+.auth-background::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.auth-background::before {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.15) 0%, transparent 70%);
+  top: -100px;
+  right: -100px;
+  animation: float 20s ease-in-out infinite;
+}
+
+.auth-background::after {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.12) 0%, transparent 70%);
+  bottom: -150px;
+  left: -100px;
+  animation: float 15s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(50px, 50px);
+  }
 }
 
 /* Custom smooth transitions */
