@@ -236,7 +236,7 @@ class SymptomAnalysisService:
         if symptom_set & chest_pain_variants:  # Set intersection
             return EmergencyAlert(
                 rule_name="Cardiac Emergency - Chest Pain",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="Chest pain can be a sign of a heart attack or other serious cardiac condition. This requires immediate medical evaluation.",
                 action_required="🚨 CALL 911 OR GO TO THE NEAREST EMERGENCY ROOM IMMEDIATELY. Do not drive yourself. If alone, call emergency services first. If with others, have someone drive you while you call 911.",
             )
@@ -253,7 +253,7 @@ class SymptomAnalysisService:
         if symptom_set & breathing_variants:
             return EmergencyAlert(
                 rule_name="Respiratory Emergency - Breathing Difficulty",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="Severe difficulty breathing can indicate a life-threatening respiratory emergency including asthma attack, allergic reaction, heart failure, or pulmonary embolism.",
                 action_required="🚨 CALL 911 IMMEDIATELY. If you have an inhaler prescribed for breathing emergencies, use it now. Sit upright and try to stay calm. Do not lie down.",
             )
@@ -270,7 +270,7 @@ class SymptomAnalysisService:
         if symptom_set & stroke_variants:
             return EmergencyAlert(
                 rule_name="Possible Stroke - FAST Alert",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="These symptoms may indicate a stroke. Time is critical - brain cells die every minute without treatment.",
                 action_required="🚨 CALL 911 IMMEDIATELY. Note the time symptoms started. Do not drive. F.A.S.T: Face drooping, Arm weakness, Speech difficulty, Time to call 911.",
             )
@@ -285,7 +285,7 @@ class SymptomAnalysisService:
         if symptom_set & bleeding_variants:
             return EmergencyAlert(
                 rule_name="Severe Bleeding Emergency",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="Severe or uncontrolled bleeding can lead to shock and death if not treated immediately.",
                 action_required="🚨 CALL 911 NOW. Apply direct pressure to the wound with a clean cloth. Do not remove the cloth if it becomes soaked - add more on top. Keep pressure until help arrives.",
             )
@@ -304,7 +304,7 @@ class SymptomAnalysisService:
             if symptom_set & breathing_variants:
                 return EmergencyAlert(
                     rule_name="Anaphylaxis - Severe Allergic Reaction",
-                    urgency="EMERGENCY",
+                    urgency="emergency",
                     warning="Anaphylaxis is a life-threatening allergic reaction that can cause airway closure and death within minutes.",
                     action_required="🚨 CALL 911 IMMEDIATELY. Use EpiPen if available (inject into outer thigh). Lie down with legs elevated unless having trouble breathing. Do not stand up quickly.",
                 )
@@ -320,7 +320,7 @@ class SymptomAnalysisService:
         if symptom_set & consciousness_variants:
             return EmergencyAlert(
                 rule_name="Loss of Consciousness Emergency",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="Loss of consciousness can indicate serious medical emergency including heart attack, stroke, severe bleeding, or other life-threatening conditions.",
                 action_required="🚨 CALL 911 IMMEDIATELY. If person is unconscious, check if breathing. If not breathing normally, start CPR if trained. Place in recovery position if breathing.",
             )
@@ -335,7 +335,7 @@ class SymptomAnalysisService:
         if symptom_set & seizure_variants:
             return EmergencyAlert(
                 rule_name="Seizure Emergency",
-                urgency="EMERGENCY",
+                urgency="emergency",
                 warning="Seizures require immediate medical attention, especially if this is the first seizure or lasts more than 5 minutes.",
                 action_required="🚨 CALL 911. Keep person safe - move objects away. Do not restrain or put anything in mouth. Time the seizure. After seizure, place in recovery position.",
             )
@@ -381,7 +381,7 @@ class SymptomAnalysisService:
             rule = active_emergency_rules[0]
             return EmergencyAlert(
                 rule_name=rule.rule_name,
-                urgency=rule.urgency.value.upper(),  # Convert enum to string
+                urgency=rule.urgency.value,  # Use enum value directly (lowercase)
                 warning=rule.description or "This condition requires immediate medical attention.",
                 action_required=rule.action_required or "Seek emergency medical care immediately.",
             )
