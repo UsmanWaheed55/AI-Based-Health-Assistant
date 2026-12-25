@@ -382,10 +382,8 @@ class SymptomAnalysisService:
             return EmergencyAlert(
                 rule_name=rule.rule_name,
                 urgency=rule.urgency.value.upper(),  # Convert enum to string
-                warning=rule.description
-                or "This condition requires immediate medical attention.",
-                action_required=rule.action_required
-                or "Seek emergency medical care immediately.",
+                warning=rule.description or "This condition requires immediate medical attention.",
+                action_required=rule.action_required or "Seek emergency medical care immediately.",
             )
 
         return None
