@@ -86,5 +86,4 @@ class StringArray(TypeDecorator):
             # Ensure we return list[str] or None
             if isinstance(parsed, list):
                 return parsed
-            return None
         return None
