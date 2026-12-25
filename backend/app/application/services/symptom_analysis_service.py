@@ -369,23 +369,24 @@ class SymptomAnalysisService:
         if not condition_matches:
             return None
 
-        # For each condition, check if it has an active emergency rule
-        for condition, _condition_symptoms in condition_matches:
-            emergency_rules = await self.emergency_rule_repo.get_by_condition_id(condition.id)
+        # Collect all condition IDs and check for emergency rules in one query
+        condition_ids = [condition.id for condition, _condition_symptoms in condition_matches]
+        active_emergency_rules = await self.emergency_rule_repo.find_active_by_condition_ids(
+            condition_ids
+        )
 
-            # If any active emergency rule exists for this condition, trigger emergency
-            active_rules = [rule for rule in emergency_rules if rule.is_active]
-            if active_rules:
-                # Use the first active rule (they should all be similar priority)
-                rule = active_rules[0]
-                return EmergencyAlert(
-                    rule_name=rule.rule_name,
-                    urgency=rule.urgency.value.upper(),  # Convert enum to string
-                    warning=rule.description
-                    or "This condition requires immediate medical attention.",
-                    action_required=rule.action_required
-                    or "Seek emergency medical care immediately.",
-                )
+        # If any active emergency rule exists, trigger emergency
+        # Rules are already sorted by urgency (most urgent first)
+        if active_emergency_rules:
+            rule = active_emergency_rules[0]
+            return EmergencyAlert(
+                rule_name=rule.rule_name,
+                urgency=rule.urgency.value.upper(),  # Convert enum to string
+                warning=rule.description
+                or "This condition requires immediate medical attention.",
+                action_required=rule.action_required
+                or "Seek emergency medical care immediately.",
+            )
 
         return None
 
