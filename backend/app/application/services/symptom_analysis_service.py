@@ -106,7 +106,12 @@ class SymptomAnalysisService:
         normalized_symptoms = [self._normalize_symptom_name(s) for s in request.symptoms]
 
         # CRITICAL SAFETY CHECK: Check for emergency symptoms BEFORE anything else
+        # First check hardcoded life-threatening symptoms
         emergency_alert = self._check_emergency_symptoms(normalized_symptoms)
+
+        # If no hardcoded emergency, check database emergency rules
+        if not emergency_alert:
+            emergency_alert = await self._check_database_emergency_rules(normalized_symptoms)
 
         # Create symptom check record immediately (for audit trail)
         symptom_check = SymptomCheck(
@@ -334,6 +339,53 @@ class SymptomAnalysisService:
                 warning="Seizures require immediate medical attention, especially if this is the first seizure or lasts more than 5 minutes.",
                 action_required="🚨 CALL 911. Keep person safe - move objects away. Do not restrain or put anything in mouth. Time the seizure. After seizure, place in recovery position.",
             )
+
+        return None
+
+    async def _check_database_emergency_rules(
+        self, normalized_symptoms: list[str]
+    ) -> EmergencyAlert | None:
+        """Check database emergency rules for matching symptoms.
+
+        This is checked AFTER hardcoded emergency symptoms but BEFORE
+        normal condition matching.
+
+        Args:
+            normalized_symptoms: List of normalized symptom names
+
+        Returns:
+            EmergencyAlert if database rule triggered, None otherwise
+        """
+        # Find symptoms in database that match the normalized names
+        matched_symptoms = await self.symptom_repo.find_by_names(normalized_symptoms)
+
+        if not matched_symptoms:
+            return None
+
+        # Find conditions that match these symptoms
+        symptom_ids = [s.id for s in matched_symptoms]
+        condition_matches = await self.condition_repo.find_by_symptom_ids(symptom_ids)
+
+        if not condition_matches:
+            return None
+
+        # For each condition, check if it has an active emergency rule
+        for condition, _condition_symptoms in condition_matches:
+            emergency_rules = await self.emergency_rule_repo.get_by_condition_id(
+                condition.id
+            )
+
+            # If any active emergency rule exists for this condition, trigger emergency
+            active_rules = [rule for rule in emergency_rules if rule.is_active]
+            if active_rules:
+                # Use the first active rule (they should all be similar priority)
+                rule = active_rules[0]
+                return EmergencyAlert(
+                    rule_name=rule.rule_name,
+                    urgency=rule.urgency.value.upper(),  # Convert enum to string
+                    warning=rule.description or "This condition requires immediate medical attention.",
+                    action_required=rule.action_required or "Seek emergency medical care immediately.",
+                )
 
         return None
 
