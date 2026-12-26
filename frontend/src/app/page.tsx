@@ -360,30 +360,57 @@ export default function Home() {
     );
   }
 
+  // Helper functions for dashboard
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 18) return 'Good Afternoon';
+    return 'Good Evening';
+  };
+
+  const getUserInitials = () => {
+    if (user.full_name) {
+      return user.full_name
+        .split(' ')
+        .map(n => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+    return user.email.slice(0, 2).toUpperCase();
+  };
+
+  const totalChecks = history.length;
+  const totalSymptoms = history.reduce((acc, check) => acc + check.reported_symptoms.length, 0);
+  const emergencyAlerts = history.filter(check => check.is_emergency).length;
+  const lastCheckDate = history.length > 0 
+    ? new Date(history[history.length - 1].created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'None yet';
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      {/* Top Navigation Bar */}
-      <nav className="bg-white border-b border-[#E2E8F0] sticky top-0 z-50 shadow-sm">
-        <div className="max-w-[860px] mx-auto px-4 sm:px-6">
+    <div className="dashboard-background min-h-screen">
+      {/* Premium Top Navigation Bar */}
+      <nav className="bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] sticky top-0 z-50 shadow-sm">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#0D9488]">
+            {/* Logo & Brand */}
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-[#0D9488] to-[#14B8A6]">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </div>
-              <div>
-                <h1 className="text-[18px] font-bold text-[#0F172A] leading-tight tracking-tight">AI Health Assistant</h1>
-                <p className="text-[12px] text-[#64748B]">Welcome, {user.full_name}</p>
-              </div>
+              <span className="text-[18px] font-bold text-[#0D9488]">AI Health</span>
             </div>
-            <div className="flex items-center gap-2">
+
+            {/* Navigation & User */}
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => {
                   setShowHistory(false);
                   setCheckResult(null);
                 }}
-                className={`px-3 py-1.5 text-[13px] font-medium rounded-lg transition-all ${
+                className={`px-4 py-2 text-[14px] font-semibold rounded-lg transition-all ${
                   !showHistory
                     ? 'text-[#0D9488] bg-[#F0FDFA]'
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
@@ -394,7 +421,7 @@ export default function Home() {
               <button
                 onClick={loadHistory}
                 disabled={historyLoading}
-                className={`px-3 py-1.5 text-[13px] font-medium rounded-lg transition-all ${
+                className={`px-4 py-2 text-[14px] font-semibold rounded-lg transition-all ${
                   showHistory
                     ? 'text-[#0D9488] bg-[#F0FDFA]'
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
@@ -402,9 +429,15 @@ export default function Home() {
               >
                 {historyLoading ? 'Loading...' : 'History'}
               </button>
+
+              {/* User Avatar */}
+              <div className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white text-[13px] font-bold">
+                {getUserInitials()}
+              </div>
+
               <button
                 onClick={logout}
-                className="px-3 py-1.5 text-[13px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all ml-1"
+                className="px-3 py-2 text-[14px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all"
               >
                 Logout
               </button>
@@ -413,45 +446,141 @@ export default function Home() {
         </div>
       </nav>
 
-      <main className="max-w-[860px] mx-auto px-4 sm:px-6 py-6">
+      <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6">
         {!showHistory ? (
           <>
-            {/* Symptom Input Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-6 mb-5">
-              <h2 className="text-[18px] font-semibold text-[#0F172A] mb-4">Check Your Symptoms</h2>
+            {/* Welcome Hero Banner */}
+            <div className="bg-gradient-to-r from-[#F0FDFA] to-[#E6FFFA] rounded-2xl p-6 mb-6 border border-[#CCFBF1] shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[13px] font-medium text-[#0D9488] mb-1">{getGreeting()}</p>
+                  <h1 className="text-[28px] font-bold text-[#0F172A] mb-2">Welcome back!</h1>
+                  <p className="text-[15px] text-[#475569]">Your health starts with understanding your symptoms.</p>
+                </div>
+                {/* Illustration */}
+                <svg className="hidden md:block w-32 h-32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="60" cy="60" r="50" fill="#FFFFFF" opacity="0.5"/>
+                  <circle cx="60" cy="60" r="40" fill="#0D9488" opacity="0.1"/>
+                  <path d="M 60 68 C 60 68 50 60 50 54 C 50 50 52 48 55 48 C 57 48 60 50 60 50 C 60 50 63 48 65 48 C 68 48 70 50 70 54 C 70 60 60 68 60 68 Z" fill="#0D9488"/>
+                  <path d="M 30 60 L 45 60 L 50 50 L 55 70 L 60 50 L 65 60 L 90 60" stroke="#14B8A6" strokeWidth="2" strokeLinecap="round" fill="none"/>
+                </svg>
+              </div>
+            </div>
+
+            {/* 4 Quick Stats Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F0FDFA]">
+                    <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[22px] font-bold text-[#0F172A]">{totalChecks}</p>
+                    <p className="text-[12px] text-[#64748B]">Total Checks</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#EFF6FF]">
+                    <svg className="w-5 h-5 text-[#3B82F6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[22px] font-bold text-[#0F172A]">{totalSymptoms}</p>
+                    <p className="text-[12px] text-[#64748B]">Symptoms Logged</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#FEF2F2]">
+                    <svg className="w-5 h-5 text-[#DC2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[22px] font-bold text-[#0F172A]">{emergencyAlerts}</p>
+                    <p className="text-[12px] text-[#64748B]">Emergency Alerts</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F5F3FF]">
+                    <svg className="w-5 h-5 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[16px] font-bold text-[#0F172A]">{lastCheckDate}</p>
+                    <p className="text-[12px] text-[#64748B]">Last Check</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Enhanced Symptom Checker Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 mb-5">
+              <div className="flex items-center gap-2 mb-5">
+                <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <h2 className="text-[20px] font-bold text-[#0F172A]">Check Symptoms</h2>
+              </div>
 
               <div className="flex gap-2 mb-4">
-                <input
-                  type="text"
-                  value={symptomInput}
-                  onChange={(e) => setSymptomInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
-                  placeholder="e.g., fever, headache, cough"
-                  className="flex-1 px-3.5 py-2.5 text-[14px] border border-[#E2E8F0] rounded-lg focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all"
-                />
+                <div className="relative flex-1">
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    value={symptomInput}
+                    onChange={(e) => setSymptomInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
+                    placeholder="Type a symptom (e.g., Fever, Headache, Chest Pain)..."
+                    className="w-full pl-11 pr-4 py-3 text-[14px] border border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-500"
+                  />
+                </div>
                 <button
                   onClick={addSymptom}
-                  className="px-5 py-2.5 bg-[#0D9488] text-white text-[14px] font-medium rounded-lg hover:bg-[#0F766E] transition-all"
+                  className="px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-[14px] font-semibold rounded-xl transition-all shadow-sm"
                 >
                   Add
                 </button>
               </div>
 
               {symptoms.length > 0 && (
-                <div className="mb-4 p-3.5 bg-[#F0FDFA] rounded-lg border border-[#CCFBF1]">
-                  <p className="text-[13px] font-medium text-[#0F172A] mb-2">Your Symptoms ({symptoms.length}):</p>
+                <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border border-[#CCFBF1]">
+                  <p className="text-[13px] font-semibold text-[#0F172A] mb-3">Your Symptoms ({symptoms.length}):</p>
                   <div className="flex flex-wrap gap-2">
-                    {symptoms.map((symptom) => (
+                    {symptoms.map((symptom, index) => (
                       <span
                         key={symptom}
-                        className="inline-flex items-center gap-1.5 bg-white border border-[#99F6E4] text-[#115E59] px-2.5 py-1 rounded-lg text-[13px] font-medium"
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all hover:scale-105 ${
+                          index % 4 === 0 ? 'bg-teal-50 text-teal-700 border border-teal-200' :
+                          index % 4 === 1 ? 'bg-sky-50 text-sky-700 border border-sky-200' :
+                          index % 4 === 2 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                          'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
                       >
                         {symptom}
                         <button
                           onClick={() => removeSymptom(symptom)}
-                          className="text-[#0D9488] hover:text-[#115E59] font-bold text-[16px] leading-none"
+                          className="hover:scale-110 transition-transform"
                         >
-                          ×
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
                         </button>
                       </span>
                     ))}
@@ -460,7 +589,7 @@ export default function Home() {
               )}
 
               {checkError && (
-                <div className="mb-4 text-sm text-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg border border-[#FEE2E2]">
+                <div className="mb-4 text-sm text-[#DC2626] bg-[#FEF2F2] px-4 py-3 rounded-xl border border-[#FEE2E2]">
                   {checkError}
                 </div>
               )}
@@ -468,46 +597,64 @@ export default function Home() {
               <button
                 onClick={handleSymptomCheck}
                 disabled={checkLoading || symptoms.length === 0}
-                className="w-full bg-[#0D9488] text-white py-3 px-4 rounded-lg hover:bg-[#0F766E] disabled:bg-[#CBD5E1] disabled:cursor-not-allowed font-semibold text-[15px] transition-all shadow-sm"
+                className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 text-white py-3.5 px-4 rounded-xl font-bold text-[15px] transition-all shadow-lg disabled:cursor-not-allowed disabled:shadow-none"
               >
                 {checkLoading ? (
                   <span className="flex items-center justify-center gap-2">
-                    <div className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-current border-r-transparent"></div>
-                    Analyzing...
+                    <div className="inline-block h-5 w-5 animate-spin rounded-full border-3 border-solid border-current border-r-transparent"></div>
+                    Analyzing Symptoms...
                   </span>
                 ) : (
-                  'Analyze Symptoms'
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    Analyze Symptoms
+                  </span>
                 )}
               </button>
             </div>
 
+            {/* Empty State - Before Analysis */}
+            {!checkResult && symptoms.length === 0 && (
+              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-12 text-center">
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-[#CBD5E1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-[18px] font-bold text-[#0F172A] mb-2">Start by entering your symptoms</h3>
+                <p className="text-[14px] text-[#64748B] max-w-md mx-auto">Our AI will analyze possible conditions and check for urgent warning signs.</p>
+              </div>
+            )}
+
             {/* Results Section */}
             {checkResult && (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-6">
-                <h2 className="text-[18px] font-semibold text-[#0F172A] mb-4">Analysis Results</h2>
+              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
+                <h2 className="text-[20px] font-bold text-[#0F172A] mb-5">Analysis Results</h2>
 
                 {checkResult.is_emergency && checkResult.emergency_alert && (
-                  <div className="bg-[#FEF2F2] border-l-4 border-[#DC2626] rounded-lg p-5 mb-5 shadow-sm">
-                    <div className="flex items-start gap-3">
+                  <div className="bg-[#FEF2F2] border-l-4 border-[#DC2626] rounded-xl p-6 mb-6 shadow-lg">
+                    <div className="flex items-start gap-4">
                       <div className="flex-shrink-0">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#DC2626]">
-                          <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#DC2626]">
+                          <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                           </svg>
                         </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-[16px] font-bold text-[#991B1B] mb-1">
+                      <div className="flex-1">
+                        <h3 className="text-[18px] font-bold text-[#991B1B] mb-2">
                           🚨 EMERGENCY ALERT
                         </h3>
-                        <p className="text-[14px] font-semibold text-[#7F1D1D] mb-2">
+                        <p className="text-[15px] font-semibold text-[#7F1D1D] mb-3">
                           {checkResult.emergency_alert.rule_name}
                         </p>
-                        <p className="text-[13px] text-[#991B1B] mb-3 leading-relaxed">
+                        <p className="text-[14px] text-[#991B1B] mb-4 leading-relaxed">
                           {checkResult.emergency_alert.warning}
                         </p>
-                        <div className="bg-white border-l-2 border-[#DC2626] rounded p-3">
-                          <p className="text-[13px] text-[#7F1D1D] font-medium leading-relaxed">
+                        <div className="bg-white border-l-2 border-[#DC2626] rounded-lg p-4">
+                          <p className="text-[14px] text-[#7F1D1D] font-semibold leading-relaxed">
                             ⚠️ {checkResult.emergency_alert.action_required}
                           </p>
                         </div>
@@ -518,28 +665,28 @@ export default function Home() {
 
                 {!checkResult.is_emergency && checkResult.possible_conditions.length > 0 && (
                   <div>
-                    <h3 className="text-[15px] font-semibold text-[#0F172A] mb-3">Possible Conditions</h3>
+                    <h3 className="text-[16px] font-bold text-[#0F172A] mb-4">Possible Conditions</h3>
                     <div className="space-y-3">
                       {checkResult.possible_conditions.map((condition, index) => (
                         <div
                           key={condition.condition_id}
-                          className="border border-[#E2E8F0] rounded-lg p-4 hover:border-[#0D9488] hover:bg-[#F0FDFA] transition-all"
+                          className="border border-[#E2E8F0] rounded-xl p-5 hover:border-[#0D9488] hover:shadow-md transition-all"
                         >
-                          <div className="flex justify-between items-start mb-2">
-                            <div className="flex-1 min-w-0 mr-3">
+                          <div className="flex justify-between items-start mb-3">
+                            <div className="flex-1">
                               <div className="flex items-baseline gap-2 mb-1">
-                                <span className="text-[12px] font-semibold text-[#64748B]">#{index + 1}</span>
-                                <h4 className="text-[15px] font-semibold text-[#0F172A]">
+                                <span className="text-[12px] font-bold text-[#64748B]">#{index + 1}</span>
+                                <h4 className="text-[16px] font-bold text-[#0F172A]">
                                   {condition.condition_name}
                                 </h4>
                               </div>
                               {condition.common_name && (
-                                <p className="text-[12px] text-[#64748B]">
+                                <p className="text-[13px] text-[#64748B]">
                                   ({condition.common_name})
                                 </p>
                               )}
                             </div>
-                            <span className={`flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide ${
+                            <span className={`flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${
                               condition.severity === 'high' || condition.severity === 'critical'
                                 ? 'bg-[#FEE2E2] text-[#991B1B]'
                                 : condition.severity === 'moderate'
@@ -549,14 +696,14 @@ export default function Home() {
                               {condition.severity}
                             </span>
                           </div>
-                          <div className="flex items-center gap-4 mb-2">
-                            <div className="text-[12px] text-[#64748B]">
-                              <span className="font-medium">Confidence:</span>{' '}
-                              <span className="text-[#0F172A] font-semibold">{(condition.confidence_score * 100).toFixed(0)}%</span>
+                          <div className="flex items-center gap-4 mb-3">
+                            <div className="text-[13px] text-[#64748B]">
+                              <span className="font-semibold">Confidence:</span>{' '}
+                              <span className="text-[#0F172A] font-bold">{(condition.confidence_score * 100).toFixed(0)}%</span>
                             </div>
                           </div>
-                          <div className="text-[12px] text-[#475569] pt-2 border-t border-[#F1F5F9]">
-                            <span className="font-medium text-[#0F172A]">Matched:</span>{' '}
+                          <div className="text-[13px] text-[#475569] pt-3 border-t border-[#F1F5F9]">
+                            <span className="font-semibold text-[#0F172A]">Matched:</span>{' '}
                             {condition.matched_symptoms.join(', ')}
                           </div>
                         </div>
@@ -566,23 +713,74 @@ export default function Home() {
                 )}
 
                 {!checkResult.is_emergency && checkResult.possible_conditions.length === 0 && (
-                  <div className="text-center py-8">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#F1F5F9] mb-3">
-                      <svg className="w-6 h-6 text-[#64748B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="text-center py-10">
+                    <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F1F5F9] mb-4">
+                      <svg className="w-7 h-7 text-[#64748B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
-                    <p className="text-[14px] text-[#475569]">No matching conditions found for the reported symptoms.</p>
+                    <p className="text-[15px] text-[#475569]">No matching conditions found for the reported symptoms.</p>
                   </div>
                 )}
 
-                <div className="mt-5 p-3.5 bg-[#FFFBEB] border border-[#FDE68A] rounded-lg">
-                  <p className="text-[12px] text-[#78350F] leading-relaxed">
-                    <span className="font-semibold">Medical Disclaimer:</span> {checkResult.medical_disclaimer}
+                <div className="mt-6 p-4 bg-[#FFFBEB] border border-[#FDE68A] rounded-xl">
+                  <p className="text-[13px] text-[#78350F] leading-relaxed">
+                    <span className="font-bold">Medical Disclaimer:</span> {checkResult.medical_disclaimer}
                   </p>
                 </div>
               </div>
             )}
+
+            {/* Recent History Preview */}
+            {history.length > 0 && !checkResult && (
+              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 mt-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-[18px] font-bold text-[#0F172A]">Recent Checks</h3>
+                  <button
+                    onClick={() => setShowHistory(true)}
+                    className="text-[14px] font-semibold text-[#0D9488] hover:text-[#0F766E] transition-colors"
+                  >
+                    View All History →
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {history.slice(-3).reverse().map((check) => (
+                    <div key={check.id} className="border border-[#E2E8F0] rounded-xl p-4 hover:bg-[#F8FAFC] transition-colors">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[13px] text-[#64748B]">
+                          {new Date(check.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        {check.is_emergency && (
+                          <span className="bg-[#FEE2E2] text-[#991B1B] px-2 py-0.5 rounded-full text-[11px] font-bold">
+                            🚨 Emergency
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[14px] text-[#0F172A] font-medium">
+                        {check.reported_symptoms.slice(0, 3).join(', ')}
+                        {check.reported_symptoms.length > 3 && ` +${check.reported_symptoms.length - 3} more`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Trust Strip */}
+            <div className="mt-8 py-6 border-t border-[#E2E8F0]">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                {['AI Powered', 'Privacy Protected', 'Medical Safety First', 'Instant Emergency Alerts'].map((item) => (
+                  <div key={item} className="flex flex-col items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-[#F0FDFA] flex items-center justify-center">
+                      <svg className="w-4 h-4 text-[#0D9488]" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <p className="text-[12px] font-medium text-[#64748B]">{item}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </>
         ) : (
           /* History Section */
