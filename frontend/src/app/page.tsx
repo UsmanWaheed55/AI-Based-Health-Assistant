@@ -380,6 +380,23 @@ export default function Home() {
     return user.email.slice(0, 2).toUpperCase();
   };
 
+  // Format snake_case symptom to Title Case (chest_pain → Chest Pain)
+  const formatSymptom = (symptom: string): string => {
+    return symptom
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
+  // Quick-select symptoms
+  const quickSymptoms = ['Fever', 'Headache', 'Cough', 'Fatigue', 'Chest Pain', 'Shortness of Breath'];
+  
+  const addQuickSymptom = (symptom: string) => {
+    if (!symptoms.includes(symptom)) {
+      setSymptoms([...symptoms, symptom]);
+    }
+  };
+
   const totalChecks = history.length;
   const totalSymptoms = history.reduce((acc, check) => acc + check.reported_symptoms.length, 0);
   const emergencyAlerts = history.filter(check => check.is_emergency).length;
@@ -430,6 +447,9 @@ export default function Home() {
                 {historyLoading ? 'Loading...' : 'History'}
               </button>
 
+              {/* Vertical Divider */}
+              <div className="h-6 w-px bg-slate-200"></div>
+
               {/* User Avatar */}
               <div className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white text-[13px] font-bold">
                 {getUserInitials()}
@@ -451,25 +471,41 @@ export default function Home() {
           <>
             {/* Welcome Hero Banner */}
             <div className="bg-gradient-to-r from-[#F0FDFA] to-[#E6FFFA] rounded-2xl p-6 mb-6 border border-[#CCFBF1] shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-center justify-between gap-6">
+                <div className="flex-1">
                   <p className="text-[13px] font-medium text-[#0D9488] mb-1">{getGreeting()}</p>
                   <h1 className="text-[28px] font-bold text-[#0F172A] mb-2">Welcome back!</h1>
                   <p className="text-[15px] text-[#475569]">Your health starts with understanding your symptoms.</p>
                 </div>
-                {/* Illustration */}
-                <svg className="hidden md:block w-32 h-32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="60" cy="60" r="50" fill="#FFFFFF" opacity="0.5"/>
-                  <circle cx="60" cy="60" r="40" fill="#0D9488" opacity="0.1"/>
-                  <path d="M 60 68 C 60 68 50 60 50 54 C 50 50 52 48 55 48 C 57 48 60 50 60 50 C 60 50 63 48 65 48 C 68 48 70 50 70 54 C 70 60 60 68 60 68 Z" fill="#0D9488"/>
-                  <path d="M 30 60 L 45 60 L 50 50 L 55 70 L 60 50 L 65 60 L 90 60" stroke="#14B8A6" strokeWidth="2" strokeLinecap="round" fill="none"/>
+                {/* Enhanced Healthcare Illustration */}
+                <svg className="hidden md:block w-28 h-28 flex-shrink-0" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  {/* Background circles */}
+                  <circle cx="56" cy="56" r="48" fill="#FFFFFF" opacity="0.6"/>
+                  <circle cx="56" cy="56" r="38" fill="#0D9488" opacity="0.08"/>
+                  
+                  {/* Heart monitor card */}
+                  <rect x="28" y="40" width="56" height="36" rx="6" fill="white" stroke="#0D9488" strokeWidth="2"/>
+                  
+                  {/* Heart pulse line */}
+                  <path d="M 32 58 L 42 58 L 46 48 L 50 68 L 54 52 L 58 58 L 80 58" stroke="#14B8A6" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+                  
+                  {/* Heart icon */}
+                  <path d="M 56 65 C 56 65 48 59 48 54 C 48 51 50 49 52 49 C 54 49 56 51 56 51 C 56 51 58 49 60 49 C 62 49 64 51 64 54 C 64 59 56 65 56 65 Z" fill="#0D9488"/>
+                  
+                  {/* Floating shield badge */}
+                  <circle cx="74" cy="34" r="8" fill="#10B981" opacity="0.9"/>
+                  <path d="M 74 30 L 74 34 L 76 36" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                  
+                  {/* Floating medical cross */}
+                  <circle cx="38" cy="34" r="6" fill="#14B8A6" opacity="0.9"/>
+                  <path d="M 38 32 L 38 36 M 36 34 L 40 34" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
                 </svg>
               </div>
             </div>
 
             {/* 4 Quick Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F0FDFA]">
                     <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -477,13 +513,13 @@ export default function Home() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-[22px] font-bold text-[#0F172A]">{totalChecks}</p>
+                    <p className="text-2xl font-bold text-slate-900">{totalChecks}</p>
                     <p className="text-[12px] text-[#64748B]">Total Checks</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#EFF6FF]">
                     <svg className="w-5 h-5 text-[#3B82F6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -491,13 +527,13 @@ export default function Home() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-[22px] font-bold text-[#0F172A]">{totalSymptoms}</p>
+                    <p className="text-2xl font-bold text-slate-900">{totalSymptoms}</p>
                     <p className="text-[12px] text-[#64748B]">Symptoms Logged</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#FEF2F2]">
                     <svg className="w-5 h-5 text-[#DC2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -505,13 +541,13 @@ export default function Home() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-[22px] font-bold text-[#0F172A]">{emergencyAlerts}</p>
+                    <p className={`text-2xl font-bold ${emergencyAlerts > 0 ? 'text-[#DC2626]' : 'text-slate-900'}`}>{emergencyAlerts}</p>
                     <p className="text-[12px] text-[#64748B]">Emergency Alerts</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover-lift">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F5F3FF]">
                     <svg className="w-5 h-5 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -519,7 +555,7 @@ export default function Home() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-[16px] font-bold text-[#0F172A]">{lastCheckDate}</p>
+                    <p className="text-[16px] font-bold text-slate-900">{lastCheckDate}</p>
                     <p className="text-[12px] text-[#64748B]">Last Check</p>
                   </div>
                 </div>
@@ -535,7 +571,7 @@ export default function Home() {
                 <h2 className="text-[20px] font-bold text-[#0F172A]">Check Symptoms</h2>
               </div>
 
-              <div className="flex gap-2 mb-4">
+              <div className="flex gap-2 mb-3">
                 <div className="relative flex-1">
                   <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -557,6 +593,28 @@ export default function Home() {
                 >
                   Add
                 </button>
+              </div>
+
+              {/* Quick-Select Symptom Chips */}
+              <div className="mb-4">
+                <p className="text-[12px] font-medium text-slate-600 mb-2">Quick add:</p>
+                <div className="flex flex-wrap gap-2">
+                  {quickSymptoms.map((symptom) => (
+                    <button
+                      key={symptom}
+                      onClick={() => addQuickSymptom(symptom)}
+                      disabled={symptoms.includes(symptom)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
+                        symptoms.includes(symptom)
+                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 cursor-pointer'
+                      }`}
+                    >
+                      <span className="text-[16px] leading-none">+</span>
+                      {symptom}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {symptoms.length > 0 && (
@@ -594,37 +652,56 @@ export default function Home() {
                 </div>
               )}
 
-              <button
-                onClick={handleSymptomCheck}
-                disabled={checkLoading || symptoms.length === 0}
-                className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 text-white py-3.5 px-4 rounded-xl font-bold text-[15px] transition-all shadow-lg disabled:cursor-not-allowed disabled:shadow-none"
-              >
-                {checkLoading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <div className="inline-block h-5 w-5 animate-spin rounded-full border-3 border-solid border-current border-r-transparent"></div>
-                    Analyzing Symptoms...
-                  </span>
-                ) : (
-                  <span className="flex items-center justify-center gap-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                    Analyze Symptoms
-                  </span>
-                )}
-              </button>
+              {/* Improved Analyze Button */}
+              {symptoms.length === 0 ? (
+                <div>
+                  <button
+                    disabled
+                    className="w-full bg-slate-200 text-slate-500 py-3.5 px-4 rounded-xl font-bold text-[15px] cursor-not-allowed"
+                  >
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                      </svg>
+                      Analyze Symptoms
+                    </span>
+                  </button>
+                  <p className="text-[12px] text-slate-500 text-center mt-2">Add at least 1 symptom above to run AI analysis.</p>
+                </div>
+              ) : (
+                <button
+                  onClick={handleSymptomCheck}
+                  disabled={checkLoading}
+                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 text-white py-3.5 px-4 rounded-xl font-bold text-[15px] transition-all shadow-md hover:shadow-lg disabled:cursor-not-allowed disabled:shadow-none"
+                >
+                  {checkLoading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="inline-block h-5 w-5 animate-spin rounded-full border-3 border-solid border-current border-r-transparent"></div>
+                      Analyzing Symptoms...
+                    </span>
+                  ) : (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      Analyze Symptoms
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Empty State - Before Analysis */}
             {!checkResult && symptoms.length === 0 && (
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-12 text-center">
-                <div className="flex justify-center mb-4">
-                  <svg className="w-16 h-16 text-[#CBD5E1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-10 text-center">
+                <div className="flex justify-center mb-3">
+                  {/* Stethoscope Icon */}
+                  <svg className="w-14 h-14 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14a7 7 0 01-14 0M12 14v7m6-14h2a2 2 0 012 2v1a2 2 0 01-2 2h-2m0 0a3 3 0 01-6 0m6 0a3 3 0 00-6 0m6 0H6" />
                   </svg>
                 </div>
-                <h3 className="text-[18px] font-bold text-[#0F172A] mb-2">Start by entering your symptoms</h3>
-                <p className="text-[14px] text-[#64748B] max-w-md mx-auto">Our AI will analyze possible conditions and check for urgent warning signs.</p>
+                <h3 className="text-[17px] font-bold text-slate-900 mb-1.5">Start by entering your symptoms</h3>
+                <p className="text-[13px] text-slate-600 max-w-sm mx-auto">Our AI will analyze possible conditions and check for urgent warning signs.</p>
               </div>
             )}
 
@@ -735,7 +812,7 @@ export default function Home() {
             {history.length > 0 && !checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 mt-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-[18px] font-bold text-[#0F172A]">Recent Checks</h3>
+                  <h3 className="text-[18px] font-bold text-slate-900">Recent Checks</h3>
                   <button
                     onClick={() => setShowHistory(true)}
                     className="text-[14px] font-semibold text-[#0D9488] hover:text-[#0F766E] transition-colors"
@@ -745,41 +822,60 @@ export default function Home() {
                 </div>
                 <div className="space-y-3">
                   {history.slice(-3).reverse().map((check) => (
-                    <div key={check.id} className="border border-[#E2E8F0] rounded-xl p-4 hover:bg-[#F8FAFC] transition-colors">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[13px] text-[#64748B]">
+                    <div key={check.id} className="border border-[#E2E8F0] rounded-xl p-4 hover:border-teal-300 hover:bg-[#F8FAFC] transition-all cursor-pointer">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[12px] text-slate-600 font-medium">
                           {new Date(check.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        {check.is_emergency && (
-                          <span className="bg-[#FEE2E2] text-[#991B1B] px-2 py-0.5 rounded-full text-[11px] font-bold">
-                            🚨 Emergency
+                        {check.is_emergency ? (
+                          <span className="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
+                            Emergency
+                          </span>
+                        ) : (
+                          <span className="bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
+                            Completed
                           </span>
                         )}
                       </div>
-                      <p className="text-[14px] text-[#0F172A] font-medium">
-                        {check.reported_symptoms.slice(0, 3).join(', ')}
-                        {check.reported_symptoms.length > 3 && ` +${check.reported_symptoms.length - 3} more`}
-                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {check.reported_symptoms.slice(0, 4).map((symptom) => (
+                          <span
+                            key={symptom}
+                            className="inline-block bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-[12px] font-medium"
+                          >
+                            {formatSymptom(symptom)}
+                          </span>
+                        ))}
+                        {check.reported_symptoms.length > 4 && (
+                          <span className="inline-block text-slate-500 px-2 py-1 text-[12px] font-medium">
+                            +{check.reported_symptoms.length - 4} more
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Trust Strip */}
-            <div className="mt-8 py-6 border-t border-[#E2E8F0]">
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                {['AI Powered', 'Privacy Protected', 'Medical Safety First', 'Instant Emergency Alerts'].map((item) => (
-                  <div key={item} className="flex flex-col items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#F0FDFA] flex items-center justify-center">
-                      <svg className="w-4 h-4 text-[#0D9488]" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <p className="text-[12px] font-medium text-[#64748B]">{item}</p>
+            {/* Trust Strip & Medical Disclaimer */}
+            <div className="mt-8 pt-6 border-t border-slate-200">
+              <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
+                {[
+                  { icon: '⚡', text: 'AI Powered' },
+                  { icon: '🔒', text: 'Privacy Protected' },
+                  { icon: '🛡️', text: 'Medical Safety First' },
+                  { icon: '🚨', text: 'Instant Emergency Alerts' }
+                ].map((item) => (
+                  <div key={item.text} className="flex items-center gap-2">
+                    <span className="text-[16px]">{item.icon}</span>
+                    <p className="text-[13px] font-semibold text-slate-600">{item.text}</p>
                   </div>
                 ))}
               </div>
+              <p className="text-[12px] text-slate-500 text-center max-w-2xl mx-auto leading-relaxed">
+                <span className="font-semibold text-slate-700">Medical Disclaimer:</span> For informational purposes only. In a medical emergency, call your local emergency number immediately.
+              </p>
             </div>
           </>
         ) : (
@@ -821,15 +917,15 @@ export default function Home() {
                 {history.map((check, index) => (
                   <div
                     key={check.id}
-                    className="border border-[#E2E8F0] rounded-lg p-4 hover:border-[#0D9488] hover:bg-[#FAFAFA] transition-all"
+                    className="border border-[#E2E8F0] rounded-xl p-4 hover:border-teal-300 hover:bg-slate-50 transition-all cursor-pointer"
                   >
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[14px] font-semibold text-[#0F172A]">
+                          <span className="text-[14px] font-bold text-slate-900">
                             Check #{history.length - index}
                           </span>
-                          <span className="text-[12px] text-[#64748B]">
+                          <span className="text-[12px] text-slate-600">
                             {new Date(check.created_at).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
@@ -841,38 +937,42 @@ export default function Home() {
                         </div>
                       </div>
 
-                      {check.is_emergency && (
-                        <span className="flex-shrink-0 bg-[#FEE2E2] text-[#991B1B] px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                          🚨 Emergency
+                      {check.is_emergency ? (
+                        <span className="flex-shrink-0 bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
+                          Emergency
+                        </span>
+                      ) : (
+                        <span className="flex-shrink-0 bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
+                          Completed
                         </span>
                       )}
                     </div>
                     
-                    <div className="bg-[#F8FAFC] rounded-lg p-3 mb-2">
-                      <p className="text-[12px] font-medium text-[#475569] mb-1.5">
+                    <div className="bg-slate-50 rounded-lg p-3 mb-2">
+                      <p className="text-[12px] font-semibold text-slate-700 mb-2">
                         Symptoms:
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {check.reported_symptoms.map((symptom) => (
                           <span
                             key={symptom}
-                            className="bg-white border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded text-[12px]"
+                            className="inline-block bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-md text-[12px] font-medium"
                           >
-                            {symptom}
+                            {formatSymptom(symptom)}
                           </span>
                         ))}
                       </div>
                     </div>
 
                     {check.possible_conditions && check.possible_conditions.length > 0 && (
-                      <div className="pt-2 border-t border-[#F1F5F9]">
-                        <p className="text-[12px] font-medium text-[#475569] mb-1">
+                      <div className="pt-2 border-t border-slate-100">
+                        <p className="text-[12px] font-semibold text-slate-600 mb-1">
                           Top Result:
                         </p>
-                        <p className="text-[13px] text-[#0F172A] font-medium">
+                        <p className="text-[13px] text-slate-900 font-semibold">
                           {check.possible_conditions[0].condition_name}
                           {check.possible_conditions[0].common_name && 
-                            <span className="text-[#64748B] font-normal"> ({check.possible_conditions[0].common_name})</span>}
+                            <span className="text-slate-600 font-normal"> ({check.possible_conditions[0].common_name})</span>}
                         </p>
                       </div>
                     )}
