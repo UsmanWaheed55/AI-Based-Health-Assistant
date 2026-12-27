@@ -4,34 +4,39 @@ from collections.abc import AsyncGenerator
 
 import pytest_asyncio
 from httpx import AsyncClient
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import StaticPool
 
-from app.infrastructure.config.settings import get_settings
+from app.infrastructure.database.models import Base
 from app.main import app
 from app.presentation.dependencies import get_database
 
 
 @pytest_asyncio.fixture(scope="function")
 async def test_engine() -> AsyncGenerator[AsyncEngine, None]:
-    """Create a test database engine for each test function."""
-    settings = get_settings()
-
+    """Create an isolated in-memory SQLite database for each test function."""
+    # Use in-memory SQLite with aiosqlite driver
     engine = create_async_engine(
-        settings.database_url,
+        "sqlite+aiosqlite:///:memory:",
         echo=False,
-        poolclass=NullPool,  # Use NullPool for tests to avoid connection pool issues
+        poolclass=StaticPool,  # StaticPool keeps single connection for in-memory DB
+        connect_args={"check_same_thread": False},  # Required for SQLite
     )
+
+    # Create all tables from Base metadata
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
     yield engine
 
-    # Dispose engine after test
+    # Clean up: drop all tables and dispose engine
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
     await engine.dispose()
 
 
@@ -70,15 +75,3 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
     # Clear overrides after test
     app.dependency_overrides.clear()
-
-
-@pytest_asyncio.fixture(autouse=True)
-async def cleanup_test_data(db_session: AsyncSession):
-    """Clean up test data after each test."""
-    yield
-    # Cleanup after test
-    try:
-        await db_session.execute(text("DELETE FROM users WHERE email LIKE '%@example.com%'"))
-        await db_session.commit()
-    except Exception:
-        await db_session.rollback()
