@@ -1,0 +1,159 @@
+/**
+ * API client for the Health Assistant backend
+ */
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  full_name: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+}
+
+export interface UserResponse {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  is_verified: boolean;
+}
+
+export interface SymptomCheckRequest {
+  symptoms: string[];
+  duration_days?: number;
+  severity?: 'mild' | 'moderate' | 'severe';
+  age_group?: 'child' | 'adult' | 'senior';
+}
+
+export interface ConditionMatch {
+  condition_id: string;
+  condition_name: string;
+  common_name: string | null;
+  confidence_score: number;
+  severity: string;
+  matched_symptoms: string[];
+}
+
+export interface EmergencyAlert {
+  rule_name: string;
+  urgency: string;
+  warning: string;
+  action_required: string;
+}
+
+export interface SymptomCheckResponse {
+  id: string;
+  user_id: string;
+  reported_symptoms: string[];
+  is_emergency: boolean;
+  emergency_alert: EmergencyAlert | null;
+  possible_conditions: ConditionMatch[];
+  medical_disclaimer: string;
+  created_at: string;
+}
+
+class ApiError extends Error {
+  constructor(public status: number, message: string, public data?: any) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function fetchAPI<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${API_BASE_URL}${endpoint}`;
+  
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+    throw new ApiError(
+      response.status,
+      errorData.detail || `Request failed with status ${response.status}`,
+      errorData
+    );
+  }
+
+  return response.json();
+}
+
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem('access_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export const api = {
+  // Auth endpoints
+  async register(data: RegisterRequest): Promise<UserResponse> {
+    return fetchAPI<UserResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async login(data: LoginRequest): Promise<TokenResponse> {
+    const response = await fetchAPI<TokenResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    
+    // Store token in localStorage
+    localStorage.setItem('access_token', response.access_token);
+    
+    return response;
+  },
+
+  async getCurrentUser(): Promise<UserResponse> {
+    return fetchAPI<UserResponse>('/users/me', {
+      headers: getAuthHeaders(),
+    });
+  },
+
+  logout() {
+    localStorage.removeItem('access_token');
+  },
+
+  // Symptom check endpoints
+  async createSymptomCheck(data: SymptomCheckRequest): Promise<SymptomCheckResponse> {
+    return fetchAPI<SymptomCheckResponse>('/symptom-checks', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getSymptomCheckHistory(): Promise<SymptomCheckResponse[]> {
+    return fetchAPI<SymptomCheckResponse[]>('/symptom-checks', {
+      headers: getAuthHeaders(),
+    });
+  },
+
+  async getSymptomCheck(id: string): Promise<SymptomCheckResponse> {
+    return fetchAPI<SymptomCheckResponse>(`/symptom-checks/${id}`, {
+      headers: getAuthHeaders(),
+    });
+  },
+};
+
+export { ApiError };
