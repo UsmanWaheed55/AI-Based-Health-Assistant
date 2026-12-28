@@ -522,8 +522,9 @@ class SymptomAnalysisService:
             return []
 
         try:
-            from app.infrastructure.database.models.recommendation import Recommendation
             from sqlalchemy import select
+
+            from app.infrastructure.database.models.recommendation import Recommendation
 
             recommendations_list = []
 

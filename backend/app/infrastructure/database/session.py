@@ -133,4 +133,3 @@ async def _seed_if_empty() -> None:
     except Exception as e:
         logger.error(f"Failed to get database session for seeding: {e}", exc_info=True)
         # Don't raise - allow app to start even if seeding fails
-

@@ -239,7 +239,6 @@ SEED_RECOMMENDATIONS = [
         content=f"If symptoms persist beyond 10 days, worsen, or if fever exceeds 101°F (38.3°C) for more than 3 days, consult a healthcare provider or doctor. {DISCLAIMER}",
         is_approved=False,
     ),
-    
     # Influenza (Flu)
     RecommendationData(
         condition_key="influenza",
@@ -262,7 +261,6 @@ SEED_RECOMMENDATIONS = [
         content=f"💊 Common options available in Pakistan: Panadol or Calpol (paracetamol) for fever/body aches (500mg every 4-6 hours), Brufen (ibuprofen 200-400mg) for pain. Avoid aspirin in children. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
         is_approved=False,
     ),
-    
     # Migraine
     RecommendationData(
         condition_key="migraine",
@@ -285,7 +283,6 @@ SEED_RECOMMENDATIONS = [
         content=f"💊 Common options available in Pakistan: Panadol Extra (paracetamol + caffeine), Brufen (ibuprofen 400mg), Disprin (aspirin). For severe migraines, doctors may prescribe Migril or Cafergot. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
         is_approved=False,
     ),
-    
     # Tension Headache
     RecommendationData(
         condition_key="tension_headache",
@@ -308,7 +305,6 @@ SEED_RECOMMENDATIONS = [
         content=f"💊 Common options available in Pakistan: Panadol (paracetamol 500mg), Brufen (ibuprofen 200-400mg), Disprin (aspirin). Take with food to avoid stomach upset. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
         is_approved=False,
     ),
-    
     # Acute Bronchitis
     RecommendationData(
         condition_key="acute_bronchitis",
