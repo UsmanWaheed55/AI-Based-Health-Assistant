@@ -20,7 +20,7 @@ MEDICAL_DISCLAIMER = (
     "These recommendations are for informational purposes only and should not replace "
     "professional medical advice. Always consult a qualified healthcare professional "
     "for proper medical assessment, diagnosis, and treatment. If you are experiencing "
-    "a medical emergency, call emergency services immediately (911 in the US)."
+    "a medical emergency, call 1122 (Pakistan Rescue Services) immediately."
 )
 
 # Severity-based general guidance
@@ -41,7 +41,7 @@ SEVERITY_GUIDANCE = {
         "medical care."
     ),
     Severity.CRITICAL: (
-        "CRITICAL: This is a medical emergency. Call emergency services (911) immediately or "
+        "CRITICAL: This is a medical emergency. Call 1122 (Pakistan Rescue Services) immediately or "
         "go to the nearest emergency room. Do not attempt to drive yourself. These conditions "
         "require immediate medical intervention."
     ),

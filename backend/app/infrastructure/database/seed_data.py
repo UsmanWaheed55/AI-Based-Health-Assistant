@@ -192,14 +192,14 @@ SEED_EMERGENCY_RULES = [
         rule_name="Severe Chest Pain Alert",
         description="Severe or persistent chest pain may indicate serious complications requiring immediate medical attention",
         urgency=Urgency.EMERGENCY,
-        action_required="Seek immediate emergency medical attention. Call emergency services if pain is severe or worsening.",
+        action_required="Seek immediate emergency medical attention. Call 1122 (Pakistan Rescue Services) if pain is severe or worsening.",
     ),
     EmergencyRuleData(
         condition_key="acute_bronchitis",
         rule_name="Severe Breathing Difficulty",
         description="Severe difficulty breathing, inability to catch breath, or bluish lips/fingernails",
         urgency=Urgency.EMERGENCY,
-        action_required="Call emergency services immediately. This requires urgent medical care.",
+        action_required="Call 1122 (Pakistan Rescue Services) immediately. This requires urgent medical care.",
     ),
 ]
 
@@ -210,61 +210,132 @@ DISCLAIMER = (
     "Always consult with a qualified healthcare professional or doctor for proper medical evaluation."
 )
 
+MEDICINE_DISCLAIMER = (
+    "⚠️ MEDICINE SAFETY NOTICE: Over-the-counter medicines listed are for general information only. "
+    "ALWAYS consult a qualified doctor or pharmacist before taking any medication. "
+    "Do not self-medicate. Dosage, allergies, drug interactions, and medical conditions must be evaluated by a healthcare professional."
+)
+
 SEED_RECOMMENDATIONS = [
+    # Common Cold
     RecommendationData(
         condition_key="common_cold",
         recommendation_type=RecommendationType.SELF_CARE,
         title="Rest and Hydration",
-        content=f"Get adequate rest and drink plenty of fluids. {DISCLAIMER}",
+        content=f"Get adequate rest (7-9 hours sleep) and drink plenty of fluids (water, warm soups, herbal teas). Use a humidifier to ease congestion. {DISCLAIMER}",
+        is_approved=False,
+    ),
+    RecommendationData(
+        condition_key="common_cold",
+        recommendation_type=RecommendationType.MEDICATION,
+        title="Common OTC Medicines (Pakistan)",
+        content=f"💊 Common options available in Pakistan: Panadol (paracetamol 500mg) for fever/pain, Actifed or Rynex (decongestants) for nasal congestion, Cofex or Benylin (cough syrups). {MEDICINE_DISCLAIMER} {DISCLAIMER}",
         is_approved=False,
     ),
     RecommendationData(
         condition_key="common_cold",
         recommendation_type=RecommendationType.DOCTOR_VISIT,
         title="Monitor Symptoms",
-        content=f"If symptoms persist beyond 10 days or worsen, consult a healthcare provider or doctor. {DISCLAIMER}",
+        content=f"If symptoms persist beyond 10 days, worsen, or if fever exceeds 101°F (38.3°C) for more than 3 days, consult a healthcare provider or doctor. {DISCLAIMER}",
         is_approved=False,
     ),
+    
+    # Influenza (Flu)
     RecommendationData(
         condition_key="influenza",
         recommendation_type=RecommendationType.DOCTOR_VISIT,
         title="Consult Healthcare Provider",
-        content=f"Schedule an appointment with your doctor for proper diagnosis and treatment options. {DISCLAIMER}",
+        content=f"Schedule an appointment with your doctor within 48 hours of symptom onset for proper diagnosis. Antiviral medications are most effective when started early. {DISCLAIMER}",
         is_approved=False,
     ),
     RecommendationData(
         condition_key="influenza",
         recommendation_type=RecommendationType.SELF_CARE,
         title="Rest and Recovery",
-        content=f"Stay home, rest, and avoid contact with others to prevent spread. Consult a medical professional if symptoms worsen. {DISCLAIMER}",
+        content=f"Stay home for at least 24 hours after fever subsides. Rest in bed, drink warm fluids (lemon water, chicken soup), and avoid contact with others to prevent spread. Use separate utensils and towels. {DISCLAIMER}",
         is_approved=False,
     ),
+    RecommendationData(
+        condition_key="influenza",
+        recommendation_type=RecommendationType.MEDICATION,
+        title="Common OTC Medicines (Pakistan)",
+        content=f"💊 Common options available in Pakistan: Panadol or Calpol (paracetamol) for fever/body aches (500mg every 4-6 hours), Brufen (ibuprofen 200-400mg) for pain. Avoid aspirin in children. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
+        is_approved=False,
+    ),
+    
+    # Migraine
     RecommendationData(
         condition_key="migraine",
         recommendation_type=RecommendationType.DOCTOR_VISIT,
         title="Medical Evaluation Recommended",
-        content=f"Consult a healthcare provider or doctor for proper diagnosis and treatment plan. {DISCLAIMER}",
+        content=f"Consult a healthcare provider or neurologist for proper diagnosis and prescription treatment plan. Keep a headache diary to track triggers. {DISCLAIMER}",
+        is_approved=False,
+    ),
+    RecommendationData(
+        condition_key="migraine",
+        recommendation_type=RecommendationType.SELF_CARE,
+        title="Immediate Relief Measures",
+        content=f"Rest in a quiet, dark room. Apply cold compress to forehead. Avoid bright lights, loud sounds, and strong smells. Try to sleep if possible. {DISCLAIMER}",
+        is_approved=False,
+    ),
+    RecommendationData(
+        condition_key="migraine",
+        recommendation_type=RecommendationType.MEDICATION,
+        title="Common OTC Medicines (Pakistan)",
+        content=f"💊 Common options available in Pakistan: Panadol Extra (paracetamol + caffeine), Brufen (ibuprofen 400mg), Disprin (aspirin). For severe migraines, doctors may prescribe Migril or Cafergot. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
+        is_approved=False,
+    ),
+    
+    # Tension Headache
+    RecommendationData(
+        condition_key="tension_headache",
+        recommendation_type=RecommendationType.LIFESTYLE,
+        title="Stress Management & Prevention",
+        content=f"Practice stress reduction: deep breathing exercises, regular breaks from screen time, neck/shoulder stretches. Ensure adequate sleep (7-8 hours). Stay hydrated. Maintain good posture. {DISCLAIMER}",
         is_approved=False,
     ),
     RecommendationData(
         condition_key="tension_headache",
-        recommendation_type=RecommendationType.LIFESTYLE,
-        title="Stress Management",
-        content=f"Consider stress reduction techniques and adequate sleep. Consult a healthcare provider if headaches persist. {DISCLAIMER}",
+        recommendation_type=RecommendationType.SELF_CARE,
+        title="Quick Relief Methods",
+        content=f"Apply warm compress to neck and shoulders. Gentle massage of temples and neck. Take a warm shower. Practice relaxation techniques. {DISCLAIMER}",
         is_approved=False,
     ),
+    RecommendationData(
+        condition_key="tension_headache",
+        recommendation_type=RecommendationType.MEDICATION,
+        title="Common OTC Medicines (Pakistan)",
+        content=f"💊 Common options available in Pakistan: Panadol (paracetamol 500mg), Brufen (ibuprofen 200-400mg), Disprin (aspirin). Take with food to avoid stomach upset. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
+        is_approved=False,
+    ),
+    
+    # Acute Bronchitis
     RecommendationData(
         condition_key="acute_bronchitis",
         recommendation_type=RecommendationType.DOCTOR_VISIT,
         title="Medical Consultation Required",
-        content=f"Schedule appointment with healthcare provider or doctor for proper evaluation. {DISCLAIMER}",
+        content=f"Schedule appointment with healthcare provider or doctor for proper evaluation. May require chest X-ray or breathing tests. Antibiotics prescribed only if bacterial infection confirmed. {DISCLAIMER}",
+        is_approved=False,
+    ),
+    RecommendationData(
+        condition_key="acute_bronchitis",
+        recommendation_type=RecommendationType.SELF_CARE,
+        title="Home Care & Recovery",
+        content=f"Rest adequately, drink plenty of warm fluids (8-10 glasses daily), use humidifier or steam inhalation, avoid smoke and air pollutants. Honey and warm lemon water can soothe throat. {DISCLAIMER}",
+        is_approved=False,
+    ),
+    RecommendationData(
+        condition_key="acute_bronchitis",
+        recommendation_type=RecommendationType.MEDICATION,
+        title="Common OTC Medicines (Pakistan)",
+        content=f"💊 Common options available in Pakistan: Panadol for fever, Benylin Expectorant or Cofex for cough with mucus, Actifed for congestion. Avoid cough suppressants if coughing up mucus. {MEDICINE_DISCLAIMER} {DISCLAIMER}",
         is_approved=False,
     ),
     RecommendationData(
         condition_key="acute_bronchitis",
         recommendation_type=RecommendationType.EMERGENCY,
-        title="Emergency Signs",
-        content=f"Seek emergency care if experiencing severe chest pain, difficulty breathing, or high fever. Contact a medical professional immediately. {DISCLAIMER}",
+        title="Emergency Warning Signs",
+        content=f"⚠️ Seek emergency care if experiencing: severe chest pain, difficulty breathing or shortness of breath at rest, high fever above 103°F (39.4°C), coughing up blood, bluish lips or fingernails. Call 1122 (Pakistan Rescue Services) immediately. {DISCLAIMER}",
         is_approved=False,
     ),
 ]

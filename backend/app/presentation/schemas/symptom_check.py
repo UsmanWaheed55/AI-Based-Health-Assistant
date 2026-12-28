@@ -65,6 +65,24 @@ class EmergencyAlert(BaseModel):
     action_required: str = Field(..., description="Required immediate action")
 
 
+class RecommendationItem(BaseModel):
+    """Individual recommendation item."""
+
+    id: UUID = Field(..., description="Recommendation UUID")
+    recommendation_type: str = Field(..., description="Type of recommendation")
+    title: str = Field(..., description="Recommendation title")
+    content: str = Field(..., description="Recommendation content/description")
+    is_approved: bool = Field(..., description="Whether approved by medical professional")
+
+
+class ConditionRecommendations(BaseModel):
+    """Recommendations for a specific condition."""
+
+    condition_id: UUID = Field(..., description="Condition UUID")
+    condition_name: str = Field(..., description="Condition name")
+    recommendations: list[RecommendationItem] = Field(..., description="List of recommendations")
+
+
 class RecommendationSummary(BaseModel):
     """Summary of recommendations for a condition."""
 
@@ -102,6 +120,10 @@ class SymptomCheckResponse(BaseModel):
     recommendations_summary: RecommendationSummary | None = Field(
         default=None,
         description="Summary of available recommendations for top condition",
+    )
+    recommendations: list[ConditionRecommendations] = Field(
+        default_factory=list,
+        description="Detailed recommendations for matched conditions",
     )
     medical_disclaimer: str = Field(
         ...,

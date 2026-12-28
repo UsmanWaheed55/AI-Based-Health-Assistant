@@ -31,7 +31,7 @@ MEDICAL_DISCLAIMER = (
     "and does NOT constitute medical advice, diagnosis, or treatment. It is not a substitute "
     "for professional medical evaluation. Always consult with a qualified healthcare provider "
     "or doctor for proper medical assessment, diagnosis, and treatment. If you are experiencing "
-    "a medical emergency, call emergency services immediately (911 in the US)."
+    "a medical emergency, call 1122 (Pakistan Rescue Services) immediately."
 )
 
 
@@ -136,6 +136,7 @@ class SymptomAnalysisService:
                 is_emergency=True,
                 emergency_alert=emergency_alert,
                 possible_conditions=[],  # Don't show regular conditions during emergency
+                recommendations=[],
                 medical_disclaimer=MEDICAL_DISCLAIMER,
                 created_at=saved_check.created_at,
             )
@@ -152,6 +153,7 @@ class SymptomAnalysisService:
                 is_emergency=False,
                 emergency_alert=None,
                 possible_conditions=[],
+                recommendations=[],
                 medical_disclaimer=MEDICAL_DISCLAIMER,
                 created_at=saved_check.created_at,
             )
@@ -185,6 +187,16 @@ class SymptomAnalysisService:
             except Exception as e:
                 logger.warning(f"ML prediction failed, continuing with rule-based: {e}")
 
+        # Optional: Get recommendations for all matched conditions
+        recommendations_list = []
+        if ranked_conditions and self.recommendation_repo and self.db_session:
+            try:
+                recommendations_list = await self._get_condition_recommendations(
+                    [c.condition_id for c in ranked_conditions[:3]]  # Top 3 conditions
+                )
+            except Exception as e:
+                logger.warning(f"Failed to fetch recommendations: {e}")
+
         # Optional: Get recommendation summary for top condition
         recommendations_summary = None
         if ranked_conditions and self.recommendation_repo and self.db_session:
@@ -205,6 +217,7 @@ class SymptomAnalysisService:
             possible_conditions=ranked_conditions,
             ml_predictions=ml_predictions,
             ml_model_version=ml_model_version,
+            recommendations=recommendations_list,
             recommendations_summary=recommendations_summary,
             medical_disclaimer=MEDICAL_DISCLAIMER,
             created_at=saved_check.created_at,
@@ -238,7 +251,7 @@ class SymptomAnalysisService:
                 rule_name="Cardiac Emergency - Chest Pain",
                 urgency="emergency",
                 warning="Chest pain can be a sign of a heart attack or other serious cardiac condition. This requires immediate medical evaluation.",
-                action_required="🚨 CALL 911 OR GO TO THE NEAREST EMERGENCY ROOM IMMEDIATELY. Do not drive yourself. If alone, call emergency services first. If with others, have someone drive you while you call 911.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services) OR GO TO THE NEAREST EMERGENCY ROOM IMMEDIATELY. Do not drive yourself. If alone, call 1122 first. If with others, have someone drive you while you call 1122.",
             )
 
         # CRITICAL: Shortness of breath - possible respiratory emergency
@@ -255,7 +268,7 @@ class SymptomAnalysisService:
                 rule_name="Respiratory Emergency - Breathing Difficulty",
                 urgency="emergency",
                 warning="Severe difficulty breathing can indicate a life-threatening respiratory emergency including asthma attack, allergic reaction, heart failure, or pulmonary embolism.",
-                action_required="🚨 CALL 911 IMMEDIATELY. If you have an inhaler prescribed for breathing emergencies, use it now. Sit upright and try to stay calm. Do not lie down.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services) IMMEDIATELY. If you have an inhaler prescribed for breathing emergencies, use it now. Sit upright and try to stay calm. Do not lie down.",
             )
 
         # CRITICAL: Stroke symptoms
@@ -272,7 +285,7 @@ class SymptomAnalysisService:
                 rule_name="Possible Stroke - FAST Alert",
                 urgency="emergency",
                 warning="These symptoms may indicate a stroke. Time is critical - brain cells die every minute without treatment.",
-                action_required="🚨 CALL 911 IMMEDIATELY. Note the time symptoms started. Do not drive. F.A.S.T: Face drooping, Arm weakness, Speech difficulty, Time to call 911.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services) IMMEDIATELY. Note the time symptoms started. Do not drive. F.A.S.T: Face drooping, Arm weakness, Speech difficulty, Time to call 1122.",
             )
 
         # CRITICAL: Severe bleeding
@@ -287,7 +300,7 @@ class SymptomAnalysisService:
                 rule_name="Severe Bleeding Emergency",
                 urgency="emergency",
                 warning="Severe or uncontrolled bleeding can lead to shock and death if not treated immediately.",
-                action_required="🚨 CALL 911 NOW. Apply direct pressure to the wound with a clean cloth. Do not remove the cloth if it becomes soaked - add more on top. Keep pressure until help arrives.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services) NOW. Apply direct pressure to the wound with a clean cloth. Do not remove the cloth if it becomes soaked - add more on top. Keep pressure until help arrives.",
             )
 
         # CRITICAL: Severe allergic reaction
@@ -306,7 +319,7 @@ class SymptomAnalysisService:
                     rule_name="Anaphylaxis - Severe Allergic Reaction",
                     urgency="emergency",
                     warning="Anaphylaxis is a life-threatening allergic reaction that can cause airway closure and death within minutes.",
-                    action_required="🚨 CALL 911 IMMEDIATELY. Use EpiPen if available (inject into outer thigh). Lie down with legs elevated unless having trouble breathing. Do not stand up quickly.",
+                    action_required="🚨 CALL 1122 (Pakistan Rescue Services) IMMEDIATELY. Use EpiPen if available (inject into outer thigh). Lie down with legs elevated unless having trouble breathing. Do not stand up quickly.",
                 )
 
         # CRITICAL: Loss of consciousness
@@ -322,7 +335,7 @@ class SymptomAnalysisService:
                 rule_name="Loss of Consciousness Emergency",
                 urgency="emergency",
                 warning="Loss of consciousness can indicate serious medical emergency including heart attack, stroke, severe bleeding, or other life-threatening conditions.",
-                action_required="🚨 CALL 911 IMMEDIATELY. If person is unconscious, check if breathing. If not breathing normally, start CPR if trained. Place in recovery position if breathing.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services) IMMEDIATELY. If person is unconscious, check if breathing. If not breathing normally, start CPR if trained. Place in recovery position if breathing.",
             )
 
         # CRITICAL: Seizure
@@ -337,7 +350,7 @@ class SymptomAnalysisService:
                 rule_name="Seizure Emergency",
                 urgency="emergency",
                 warning="Seizures require immediate medical attention, especially if this is the first seizure or lasts more than 5 minutes.",
-                action_required="🚨 CALL 911. Keep person safe - move objects away. Do not restrain or put anything in mouth. Time the seizure. After seizure, place in recovery position.",
+                action_required="🚨 CALL 1122 (Pakistan Rescue Services). Keep person safe - move objects away. Do not restrain or put anything in mouth. Time the seizure. After seizure, place in recovery position.",
             )
 
         return None
@@ -487,6 +500,72 @@ class SymptomAnalysisService:
             return None
 
         return symptom_check
+
+    async def _get_condition_recommendations(
+        self,
+        condition_ids: list[UUID],
+    ) -> list:
+        """Get detailed recommendations for multiple conditions.
+
+        Args:
+            condition_ids: List of condition UUIDs
+
+        Returns:
+            List of ConditionRecommendations
+        """
+        from app.presentation.schemas.symptom_check import (
+            ConditionRecommendations,
+            RecommendationItem,
+        )
+
+        if not self.recommendation_repo or not self.db_session:
+            return []
+
+        try:
+            from app.infrastructure.database.models.recommendation import Recommendation
+            from sqlalchemy import select
+
+            recommendations_list = []
+
+            for condition_id in condition_ids:
+                # Fetch recommendations for this condition
+                stmt = (
+                    select(Recommendation)
+                    .where(Recommendation.condition_id == condition_id)
+                    .order_by(Recommendation.recommendation_type)
+                )
+                result = await self.db_session.execute(stmt)
+                recommendations = result.scalars().all()
+
+                if recommendations:
+                    # Also get condition name
+                    condition = await self.condition_repo.find_by_id(condition_id)
+                    condition_name = condition.name if condition else "Unknown"
+
+                    recommendation_items = [
+                        RecommendationItem(
+                            id=rec.id,
+                            recommendation_type=rec.recommendation_type.value,
+                            title=rec.title,
+                            content=rec.content,
+                            is_approved=rec.is_approved,
+                        )
+                        for rec in recommendations
+                    ]
+
+                    recommendations_list.append(
+                        ConditionRecommendations(
+                            condition_id=condition_id,
+                            condition_name=condition_name,
+                            recommendations=recommendation_items,
+                        )
+                    )
+
+            return recommendations_list
+
+        except Exception as e:
+            logger.error(f"Failed to get condition recommendations: {e}", exc_info=True)
+            return []
 
     async def _get_recommendation_summary(
         self,

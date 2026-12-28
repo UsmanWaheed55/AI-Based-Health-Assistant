@@ -36,6 +36,20 @@ export interface SymptomCheckRequest {
   age_group?: 'child' | 'adult' | 'senior';
 }
 
+export interface RecommendationItem {
+  id: string;
+  recommendation_type: string;
+  title: string;
+  content: string;
+  is_approved: boolean;
+}
+
+export interface ConditionRecommendations {
+  condition_id: string;
+  condition_name: string;
+  recommendations: RecommendationItem[];
+}
+
 export interface ConditionMatch {
   condition_id: string;
   condition_name: string;
@@ -59,6 +73,7 @@ export interface SymptomCheckResponse {
   is_emergency: boolean;
   emergency_alert: EmergencyAlert | null;
   possible_conditions: ConditionMatch[];
+  recommendations: ConditionRecommendations[];
   medical_disclaimer: string;
   created_at: string;
 }
