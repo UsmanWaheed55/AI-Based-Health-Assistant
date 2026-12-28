@@ -1,5 +1,6 @@
-﻿import subprocess
+import subprocess
 import sys
+
 
 def run(cmd_list, name, timeout=120):
     print(f"\n{'='*60}\n{name}\n{'='*60}")
@@ -11,12 +12,24 @@ def run(cmd_list, name, timeout=120):
         print("STDERR:", result.stderr[-500:] if len(result.stderr) > 500 else result.stderr)
     return result.returncode
 
+
 # Remove test scripts that ruff is complaining about
 import os
-for f in ["add_email_validator.py", "inspect_git.py", "run_auth_tests.py", 
-          "run_full_validation.py", "run_pytest.py", "run_validation.py", 
-          "test_imports.py", "install_deps.py", "check_deps.py", 
-          "fix_email.py", "fix_tests.py", "fix_handlers.py"]:
+
+for f in [
+    "add_email_validator.py",
+    "inspect_git.py",
+    "run_auth_tests.py",
+    "run_full_validation.py",
+    "run_pytest.py",
+    "run_validation.py",
+    "test_imports.py",
+    "install_deps.py",
+    "check_deps.py",
+    "fix_email.py",
+    "fix_tests.py",
+    "fix_handlers.py",
+]:
     if os.path.exists(f):
         os.remove(f)
         print(f"Removed {f}")
@@ -28,6 +41,6 @@ run([sys.executable, "-m", "ruff", "format", "--check", "."], "RUFF FORMAT CHECK
 run([sys.executable, "-m", "pytest", "tests/integration/test_auth.py", "-v"], "AUTH TESTS", 120)
 run([sys.executable, "-m", "pytest", "-q"], "ALL TESTS", 180)
 
-print("\n" + "="*60)
+print("\n" + "=" * 60)
 print("VALIDATION COMPLETE")
-print("="*60)
+print("=" * 60)
