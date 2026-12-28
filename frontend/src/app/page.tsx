@@ -401,8 +401,24 @@ export default function Home() {
   const totalSymptoms = history.reduce((acc, check) => acc + check.reported_symptoms.length, 0);
   const emergencyAlerts = history.filter(check => check.is_emergency).length;
   const lastCheckDate = history.length > 0 
-    ? new Date(history[history.length - 1].created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    ? new Date(history[history.length - 1].created_at).toLocaleDateString('en-PK', { 
+        month: 'short', 
+        day: 'numeric',
+        timeZone: 'Asia/Karachi'
+      })
     : 'None yet';
+
+  // Helper function to format recommendation type
+  const formatRecommendationType = (type: string) => {
+    const typeMap: Record<string, { label: string; icon: string; bgColor: string; borderColor: string; textColor: string }> = {
+      'SELF_CARE': { label: 'Self Care', icon: '🏠', bgColor: 'bg-blue-50', borderColor: 'border-blue-200', textColor: 'text-blue-700' },
+      'MEDICATION': { label: 'OTC Medicine', icon: '💊', bgColor: 'bg-purple-50', borderColor: 'border-purple-200', textColor: 'text-purple-700' },
+      'DOCTOR_VISIT': { label: 'Doctor Visit', icon: '👨‍⚕️', bgColor: 'bg-teal-50', borderColor: 'border-teal-200', textColor: 'text-teal-700' },
+      'EMERGENCY': { label: 'Emergency', icon: '🚨', bgColor: 'bg-red-50', borderColor: 'border-red-200', textColor: 'text-red-700' },
+      'LIFESTYLE': { label: 'Lifestyle', icon: '🌿', bgColor: 'bg-green-50', borderColor: 'border-green-200', textColor: 'text-green-700' },
+    };
+    return typeMap[type] || typeMap['SELF_CARE'];
+  };
 
   return (
     <div className="dashboard-background min-h-screen">
@@ -786,6 +802,54 @@ export default function Home() {
                         </div>
                       ))}
                     </div>
+
+                    {/* Treatment & Medicine Recommendations */}
+                    {checkResult.recommendations && checkResult.recommendations.length > 0 && (
+                      <div className="mt-6 pt-6 border-t-2 border-[#E2E8F0]">
+                        <h3 className="text-[17px] font-bold text-[#0F172A] mb-5 flex items-center gap-2">
+                          <span className="text-[20px]">💡</span>
+                          Treatment & Care Recommendations
+                        </h3>
+                        
+                        {checkResult.recommendations.map((conditionRec) => (
+                          <div key={conditionRec.condition_id} className="mb-6 last:mb-0">
+                            <h4 className="text-[14px] font-semibold text-[#475569] mb-3 pl-1">
+                              For <span className="text-[#0D9488]">{conditionRec.condition_name}</span>:
+                            </h4>
+                            
+                            <div className="space-y-3">
+                              {conditionRec.recommendations.map((rec) => {
+                                const style = formatRecommendationType(rec.recommendation_type);
+                                
+                                return (
+                                  <div 
+                                    key={rec.id} 
+                                    className={`${style.bgColor} border ${style.borderColor} rounded-xl p-4 hover:shadow-md transition-all`}
+                                  >
+                                    <div className="flex items-start gap-3">
+                                      <span className="text-[24px] flex-shrink-0">{style.icon}</span>
+                                      <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                          <span className={`text-[11px] font-bold uppercase tracking-wide ${style.textColor} px-2 py-0.5 rounded-md bg-white/50`}>
+                                            {style.label}
+                                          </span>
+                                          <h5 className={`text-[14px] font-bold ${style.textColor}`}>
+                                            {rec.title}
+                                          </h5>
+                                        </div>
+                                        <p className="text-[13px] text-[#475569] leading-relaxed whitespace-pre-line">
+                                          {rec.content}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -825,7 +889,13 @@ export default function Home() {
                     <div key={check.id} className="border border-[#E2E8F0] rounded-xl p-4 hover:border-teal-300 hover:bg-[#F8FAFC] transition-all cursor-pointer">
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-[12px] text-slate-600 font-medium">
-                          {new Date(check.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          {new Date(check.created_at).toLocaleDateString('en-PK', { 
+                            month: 'short', 
+                            day: 'numeric', 
+                            hour: '2-digit', 
+                            minute: '2-digit',
+                            timeZone: 'Asia/Karachi'
+                          })}
                         </span>
                         {check.is_emergency ? (
                           <span className="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
@@ -874,7 +944,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="text-[12px] text-slate-500 text-center max-w-2xl mx-auto leading-relaxed">
-                <span className="font-semibold text-slate-700">Medical Disclaimer:</span> For informational purposes only. In a medical emergency, call your local emergency number immediately.
+                <span className="font-semibold text-slate-700">Medical Disclaimer:</span> For informational purposes only. In a medical emergency, call 1122 (Pakistan Rescue Services) immediately.
               </p>
             </div>
           </>
@@ -926,8 +996,15 @@ export default function Home() {
                             Check #{history.length - index}
                           </span>
                           <span className="text-[12px] text-slate-600">
-                            {new Date(check.created_at).toLocaleDateString('en-US', {
+                            {new Date(check.created_at).toLocaleDateString('en-PK', {
                               month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              timeZone: 'Asia/Karachi'
+                            })}
+                          </span>
                               day: 'numeric',
                               year: 'numeric',
                               hour: '2-digit',
