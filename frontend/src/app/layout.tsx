@@ -3,8 +3,8 @@ import './globals.css'
 import { AuthProvider } from '@/lib/auth-context'
 
 export const metadata: Metadata = {
-  title: 'AI Health Assistant',
-  description: 'Your personal AI-powered health companion',
+  title: 'MediNova AI - Intelligent Healthcare',
+  description: 'Intelligent Healthcare. Personalized Care. Your AI-powered health companion for Pakistan',
 }
 
 export default function RootLayout({

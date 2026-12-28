@@ -4,6 +4,69 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
 
+// Pakistan cities with Rescue 1122 availability
+const PAKISTAN_CITIES = [
+  { name: 'Abbottabad', has1122: true, province: 'KP' },
+  { name: 'Islamabad', has1122: true, province: 'ICT' },
+  { name: 'Rawalpindi', has1122: true, province: 'Punjab' },
+  { name: 'Lahore', has1122: true, province: 'Punjab' },
+  { name: 'Karachi', has1122: false, province: 'Sindh' }, // Uses 115
+  { name: 'Peshawar', has1122: true, province: 'KP' },
+  { name: 'Quetta', has1122: true, province: 'Balochistan' },
+  { name: 'Multan', has1122: true, province: 'Punjab' },
+  { name: 'Faisalabad', has1122: true, province: 'Punjab' },
+  { name: 'Swat', has1122: true, province: 'KP' },
+  { name: 'Gilgit', has1122: false, province: 'GB' },
+  { name: 'Hyderabad', has1122: false, province: 'Sindh' },
+  { name: 'Sialkot', has1122: true, province: 'Punjab' },
+  { name: 'Gujranwala', has1122: true, province: 'Punjab' },
+  { name: 'Sargodha', has1122: true, province: 'Punjab' },
+];
+
+// Urdu translations for core UI
+const translations = {
+  en: {
+    welcomeBack: 'Welcome back!',
+    checkSymptoms: 'Check Symptoms',
+    history: 'History',
+    logout: 'Logout',
+    totalChecks: 'Total Checks',
+    symptomsLogged: 'Symptoms Logged',
+    emergencyAlerts: 'Emergency Alerts',
+    lastCheck: 'Last Check',
+    enterSymptoms: 'Enter your symptoms',
+    addSymptom: 'Add Symptom',
+    checkNow: 'Check Now',
+    analysisResults: 'Analysis Results',
+    possibleConditions: 'Possible Conditions',
+    recommendations: 'Treatment & Care Recommendations',
+    medicalDisclaimer: 'Medical Disclaimer',
+    emergencyCall: 'In a medical emergency, call',
+    selectCity: 'Select Your City',
+    language: 'Language',
+  },
+  ur: {
+    welcomeBack: '!خوش آمدید',
+    checkSymptoms: 'علامات جانچیں',
+    history: 'تاریخ',
+    logout: 'لاگ آؤٹ',
+    totalChecks: 'کل جانچیں',
+    symptomsLogged: 'علامات ریکارڈ',
+    emergencyAlerts: 'ایمرجنسی الرٹ',
+    lastCheck: 'آخری جانچ',
+    enterSymptoms: 'اپنی علامات درج کریں',
+    addSymptom: 'علامت شامل کریں',
+    checkNow: 'ابھی جانچیں',
+    analysisResults: 'تجزیہ کے نتائج',
+    possibleConditions: 'ممکنہ بیماریاں',
+    recommendations: 'علاج اور نگہداشت کی سفارشات',
+    medicalDisclaimer: 'طبی اعلامیہ',
+    emergencyCall: 'طبی ایمرجنسی میں کال کریں',
+    selectCity: 'اپنا شہر منتخب کریں',
+    language: 'زبان',
+  },
+};
+
 export default function Home() {
   const { user, loading, login, register, logout } = useAuth();
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -13,6 +76,20 @@ export default function Home() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Pakistan defaults
+  const [selectedCity, setSelectedCity] = useState('Islamabad');
+  const [language, setLanguage] = useState<'en' | 'ur'>('en');
+  const t = translations[language];
+  const isUrdu = language === 'ur';
+  
+  // Get emergency number based on city
+  const getEmergencyNumber = () => {
+    const city = PAKISTAN_CITIES.find(c => c.name === selectedCity);
+    if (city?.has1122) return '1122 (Rescue 1122)';
+    if (selectedCity === 'Karachi') return '115 (Edhi / Chippa)';
+    return '1122 / 115';
+  };
 
   // Symptom check state
   const [symptoms, setSymptoms] = useState<string[]>([]);
@@ -133,15 +210,15 @@ export default function Home() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
                   </div>
-                  <span className="text-[20px] font-bold text-[#0D9488]">AI Health</span>
+                  <span className="text-[20px] font-bold text-[#0D9488]">MediNova AI</span>
                 </div>
 
                 {/* Headline */}
                 <h1 className="text-[34px] font-bold text-[#0F172A] leading-tight">
-                  Your health,<br />understood better
+                  Intelligent Healthcare<br />Personalized Care
                 </h1>
                 <p className="text-[15px] text-[#475569] leading-relaxed max-w-md">
-                  Get personalized health insights powered by AI. Check symptoms, understand conditions, and take control of your wellbeing.
+                  Get personalized health insights powered by AI. Check symptoms, understand conditions, and take control of your wellbeing in Pakistan.
                 </p>
 
                 {/* Benefits */}
@@ -204,7 +281,7 @@ export default function Home() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
                   </div>
-                  <span className="text-[20px] font-bold text-[#0D9488]">AI Health</span>
+                  <span className="text-[20px] font-bold text-[#0D9488]">MediNova AI</span>
                 </div>
 
                 {/* Card header - Dynamic heading based on mode */}
@@ -421,7 +498,7 @@ export default function Home() {
   };
 
   return (
-    <div className="dashboard-background min-h-screen">
+    <div dir={isUrdu ? 'rtl' : 'ltr'} className="dashboard-background min-h-screen">
       {/* Premium Top Navigation Bar */}
       <nav className="bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] sticky top-0 z-50 shadow-sm">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
@@ -433,7 +510,7 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </div>
-              <span className="text-[18px] font-bold text-[#0D9488]">AI Health</span>
+              <span className="text-[18px] font-bold text-[#0D9488]">MediNova AI</span>
             </div>
 
             {/* Navigation & User */}
@@ -449,7 +526,7 @@ export default function Home() {
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
                 }`}
               >
-                Check Symptoms
+                {t.checkSymptoms}
               </button>
               <button
                 onClick={loadHistory}
@@ -460,7 +537,43 @@ export default function Home() {
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                {historyLoading ? 'Loading...' : 'History'}
+                {historyLoading ? 'Loading...' : t.history}
+              </button>
+
+              {/* Vertical Divider */}
+              <div className="h-6 w-px bg-slate-200"></div>
+
+              {/* City Selector */}
+              <div className="relative">
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="pl-3 pr-8 py-1.5 text-[13px] font-medium text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all cursor-pointer appearance-none"
+                  title={t.selectCity}
+                >
+                  {PAKISTAN_CITIES.map((city) => (
+                    <option key={city.name} value={city.name}>
+                      📍 {city.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#94A3B8]">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              {/* Language Toggle */}
+              <button
+                onClick={() => setLanguage(language === 'en' ? 'ur' : 'en')}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] hover:bg-[#F0FDFA] transition-all"
+                title={t.language}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+                <span>{language === 'en' ? 'EN' : 'اردو'}</span>
               </button>
 
               {/* Vertical Divider */}
@@ -475,7 +588,7 @@ export default function Home() {
                 onClick={logout}
                 className="px-3 py-2 text-[14px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all"
               >
-                Logout
+                {t.logout}
               </button>
             </div>
           </div>
@@ -490,7 +603,7 @@ export default function Home() {
               <div className="flex items-center justify-between gap-6">
                 <div className="flex-1">
                   <p className="text-[13px] font-medium text-[#0D9488] mb-1">{getGreeting()}</p>
-                  <h1 className="text-[28px] font-bold text-[#0F172A] mb-2">Welcome back!</h1>
+                  <h1 className="text-[28px] font-bold text-[#0F172A] mb-2">{t.welcomeBack}</h1>
                   <p className="text-[15px] text-[#475569]">Your health starts with understanding your symptoms.</p>
                 </div>
                 {/* Enhanced Healthcare Illustration */}
@@ -530,7 +643,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-slate-900">{totalChecks}</p>
-                    <p className="text-[12px] text-[#64748B]">Total Checks</p>
+                    <p className="text-[12px] text-[#64748B]">{t.totalChecks}</p>
                   </div>
                 </div>
               </div>
@@ -544,7 +657,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-slate-900">{totalSymptoms}</p>
-                    <p className="text-[12px] text-[#64748B]">Symptoms Logged</p>
+                    <p className="text-[12px] text-[#64748B]">{t.symptomsLogged}</p>
                   </div>
                 </div>
               </div>
@@ -558,7 +671,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className={`text-2xl font-bold ${emergencyAlerts > 0 ? 'text-[#DC2626]' : 'text-slate-900'}`}>{emergencyAlerts}</p>
-                    <p className="text-[12px] text-[#64748B]">Emergency Alerts</p>
+                    <p className="text-[12px] text-[#64748B]">{t.emergencyAlerts}</p>
                   </div>
                 </div>
               </div>
@@ -572,7 +685,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-[16px] font-bold text-slate-900">{lastCheckDate}</p>
-                    <p className="text-[12px] text-[#64748B]">Last Check</p>
+                    <p className="text-[12px] text-[#64748B]">{t.lastCheck}</p>
                   </div>
                 </div>
               </div>
@@ -584,7 +697,7 @@ export default function Home() {
                 <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <h2 className="text-[20px] font-bold text-[#0F172A]">Check Symptoms</h2>
+                <h2 className="text-[20px] font-bold text-[#0F172A]">{t.checkSymptoms}</h2>
               </div>
 
               <div className="flex gap-2 mb-3">
@@ -599,7 +712,7 @@ export default function Home() {
                     value={symptomInput}
                     onChange={(e) => setSymptomInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
-                    placeholder="Type a symptom (e.g., Fever, Headache, Chest Pain)..."
+                    placeholder={t.enterSymptoms}
                     className="w-full pl-11 pr-4 py-3 text-[14px] border border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-500"
                   />
                 </div>
@@ -607,7 +720,7 @@ export default function Home() {
                   onClick={addSymptom}
                   className="px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-[14px] font-semibold rounded-xl transition-all shadow-sm"
                 >
-                  Add
+                  {t.addSymptom}
                 </button>
               </div>
 
@@ -679,7 +792,7 @@ export default function Home() {
                       <svg className="w-5 h-5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                       </svg>
-                      Analyze Symptoms
+                      {t.checkNow}
                     </span>
                   </button>
                   <p className="text-[12px] text-slate-500 text-center mt-2">Add at least 1 symptom above to run AI analysis.</p>
@@ -700,7 +813,7 @@ export default function Home() {
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
-                      Analyze Symptoms
+                      {t.checkNow}
                     </span>
                   )}
                 </button>
@@ -724,7 +837,7 @@ export default function Home() {
             {/* Results Section */}
             {checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
-                <h2 className="text-[20px] font-bold text-[#0F172A] mb-5">Analysis Results</h2>
+                <h2 className="text-[20px] font-bold text-[#0F172A] mb-5">{t.analysisResults}</h2>
 
                 {checkResult.is_emergency && checkResult.emergency_alert && (
                   <div className="bg-[#FEF2F2] border-l-4 border-[#DC2626] rounded-xl p-6 mb-6 shadow-lg">
@@ -758,7 +871,7 @@ export default function Home() {
 
                 {!checkResult.is_emergency && checkResult.possible_conditions.length > 0 && (
                   <div>
-                    <h3 className="text-[16px] font-bold text-[#0F172A] mb-4">Possible Conditions</h3>
+                    <h3 className="text-[16px] font-bold text-[#0F172A] mb-4">{t.possibleConditions}</h3>
                     <div className="space-y-3">
                       {checkResult.possible_conditions.map((condition, index) => (
                         <div
@@ -808,7 +921,7 @@ export default function Home() {
                       <div className="mt-6 pt-6 border-t-2 border-[#E2E8F0]">
                         <h3 className="text-[17px] font-bold text-[#0F172A] mb-5 flex items-center gap-2">
                           <span className="text-[20px]">💡</span>
-                          Treatment & Care Recommendations
+                          {t.recommendations}
                         </h3>
                         
                         {checkResult.recommendations.map((conditionRec) => (
@@ -944,7 +1057,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="text-[12px] text-slate-500 text-center max-w-2xl mx-auto leading-relaxed">
-                <span className="font-semibold text-slate-700">Medical Disclaimer:</span> For informational purposes only. In a medical emergency, call 1122 (Pakistan Rescue Services) immediately.
+                <span className="font-semibold text-slate-700">{t.medicalDisclaimer}:</span> For informational purposes only. {t.emergencyCall} <span className="font-bold text-[#DC2626]">{getEmergencyNumber()}</span> immediately.
               </p>
             </div>
           </>
