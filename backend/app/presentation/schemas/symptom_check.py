@@ -54,6 +54,7 @@ class ConditionMatch(BaseModel):
     confidence_score: float = Field(..., ge=0.0, le=1.0, description="Match confidence")
     severity: str = Field(..., description="Condition severity")
     matched_symptoms: list[str] = Field(..., description="Symptoms that matched")
+    recommended_specialist: str | None = Field(None, description="Recommended medical specialist")
 
 
 class EmergencyAlert(BaseModel):
@@ -101,6 +102,8 @@ class SymptomCheckResponse(BaseModel):
     user_id: UUID = Field(..., description="User ID")
     reported_symptoms: list[str] = Field(..., description="Symptoms reported")
     is_emergency: bool = Field(..., description="Whether emergency detected")
+    triage_level: int = Field(..., ge=1, le=4, description="Triage level (1-4)")
+    triage_label: str = Field(..., description="Triage level label")
     emergency_alert: EmergencyAlert | None = Field(
         None,
         description="Emergency alert if applicable",

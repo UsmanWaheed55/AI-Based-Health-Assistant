@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
+import BodyMap from '@/components/BodyMap';
 
 // Pakistan cities with Rescue 1122 availability
 const PAKISTAN_CITIES = [
@@ -44,6 +45,12 @@ const translations = {
     emergencyCall: 'In a medical emergency, call',
     selectCity: 'Select Your City',
     language: 'Language',
+    recommendedSpecialist: 'Recommended Specialist',
+    triageLevel: 'Triage Level',
+    selfCareGuidance: 'Self-Care Guidance',
+    routineDoctor: 'Routine Doctor Consultation',
+    urgentCare: 'Urgent Medical Attention',
+    emergency: 'Medical Emergency',
   },
   ur: {
     welcomeBack: '!خوش آمدید',
@@ -64,7 +71,28 @@ const translations = {
     emergencyCall: 'طبی ایمرجنسی میں کال کریں',
     selectCity: 'اپنا شہر منتخب کریں',
     language: 'زبان',
+    recommendedSpecialist: 'تجویز کردہ ماہر',
+    triageLevel: 'ٹرائیج لیول',
+    selfCareGuidance: 'خود کی دیکھ بھال',
+    routineDoctor: 'معمول کا ڈاکٹر مشاورت',
+    urgentCare: 'فوری طبی توجہ',
+    emergency: 'طبی ایمرجنسی',
   },
+};
+
+// Specialist translations
+const specialistTranslations: Record<string, string> = {
+  'Cardiologist': 'ماہر قلب',
+  'Pulmonologist': 'ماہر پھیپھڑے',
+  'Gastroenterologist': 'ماہر معدہ',
+  'Neurologist': 'ماہر اعصاب',
+  'Dermatologist': 'ماہر جلد',
+  'ENT Specialist': 'کان، ناک، گلے کا ماہر',
+  'Orthopedic Specialist': 'ماہر ہڈیاں',
+  'Endocrinologist': 'ماہر غدود',
+  'Nephrologist': 'ماہر گردہ',
+  'Ophthalmologist': 'ماہر آنکھ',
+  'General Physician': 'عام ڈاکٹر',
 };
 
 export default function Home() {
@@ -820,6 +848,20 @@ export default function Home() {
               )}
             </div>
 
+            {/* Interactive Body Map */}
+            {!checkResult && (
+              <div className="mb-5">
+                <BodyMap
+                  onSymptomSelect={(symptom) => {
+                    if (!symptoms.includes(symptom)) {
+                      setSymptoms([...symptoms, symptom]);
+                    }
+                  }}
+                  language={language}
+                />
+              </div>
+            )}
+
             {/* Empty State - Before Analysis */}
             {!checkResult && symptoms.length === 0 && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-10 text-center">
@@ -838,6 +880,65 @@ export default function Home() {
             {checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
                 <h2 className="text-[20px] font-bold text-[#0F172A] mb-5">{t.analysisResults}</h2>
+
+                {/* Triage Level Banner */}
+                {checkResult.triage_level && (
+                  <div className={`mb-6 rounded-xl p-5 border-2 ${
+                    checkResult.triage_level === 4
+                      ? 'bg-gradient-to-r from-[#FEF2F2] to-[#FEE2E2] border-[#DC2626] animate-pulse'
+                      : checkResult.triage_level === 3
+                      ? 'bg-gradient-to-r from-[#FFFBEB] to-[#FEF3C7] border-[#F59E0B]'
+                      : checkResult.triage_level === 2
+                      ? 'bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE] border-[#3B82F6]'
+                      : 'bg-gradient-to-r from-[#F0FDF4] to-[#DCFCE7] border-[#10B981]'
+                  }`}>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`flex items-center justify-center w-12 h-12 rounded-full ${
+                          checkResult.triage_level === 4
+                            ? 'bg-[#DC2626]'
+                            : checkResult.triage_level === 3
+                            ? 'bg-[#F59E0B]'
+                            : checkResult.triage_level === 2
+                            ? 'bg-[#3B82F6]'
+                            : 'bg-[#10B981]'
+                        }`}>
+                          <span className="text-white text-[20px] font-bold">{checkResult.triage_level}</span>
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-semibold text-[#64748B] uppercase tracking-wide mb-1">
+                            {t.triageLevel}
+                          </p>
+                          <h3 className={`text-[16px] font-bold ${
+                            checkResult.triage_level === 4
+                              ? 'text-[#991B1B]'
+                              : checkResult.triage_level === 3
+                              ? 'text-[#92400E]'
+                              : checkResult.triage_level === 2
+                              ? 'text-[#1E40AF]'
+                              : 'text-[#065F46]'
+                          }`}>
+                            {checkResult.triage_level === 4 ? t.emergency :
+                             checkResult.triage_level === 3 ? t.urgentCare :
+                             checkResult.triage_level === 2 ? t.routineDoctor :
+                             t.selfCareGuidance}
+                          </h3>
+                        </div>
+                      </div>
+                      {checkResult.triage_level === 4 && (
+                        <a
+                          href={`tel:${selectedCity === 'Karachi' ? '115' : '1122'}`}
+                          className="flex items-center gap-2 px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[14px] font-bold rounded-lg transition-all shadow-lg hover:shadow-xl"
+                        >
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          <span>{selectedCity === 'Karachi' ? '115' : '1122'}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {checkResult.is_emergency && checkResult.emergency_alert && (
                   <div className="bg-[#FEF2F2] border-l-4 border-[#DC2626] rounded-xl p-6 mb-6 shadow-lg">
@@ -907,6 +1008,18 @@ export default function Home() {
                               <span className="font-semibold">Confidence:</span>{' '}
                               <span className="text-[#0F172A] font-bold">{(condition.confidence_score * 100).toFixed(0)}%</span>
                             </div>
+                            {condition.recommended_specialist && (
+                              <div className="flex items-center gap-2 px-3 py-1 bg-[#F0FDFA] border border-[#CCFBF1] rounded-lg">
+                                <svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <span className="text-[12px] font-semibold text-[#0D9488]">
+                                  {t.recommendedSpecialist}: {isUrdu && specialistTranslations[condition.recommended_specialist] 
+                                    ? specialistTranslations[condition.recommended_specialist]
+                                    : condition.recommended_specialist}
+                                </span>
+                              </div>
+                            )}
                           </div>
                           <div className="text-[13px] text-[#475569] pt-3 border-t border-[#F1F5F9]">
                             <span className="font-semibold text-[#0F172A]">Matched:</span>{' '}

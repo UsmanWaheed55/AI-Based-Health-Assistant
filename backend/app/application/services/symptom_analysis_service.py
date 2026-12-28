@@ -34,6 +34,40 @@ MEDICAL_DISCLAIMER = (
     "a medical emergency, call 1122 (Pakistan Rescue Services) immediately."
 )
 
+# Triage level definitions
+TRIAGE_LEVELS = {
+    1: "LEVEL_1_SELF_CARE",
+    2: "LEVEL_2_ROUTINE_DOCTOR",
+    3: "LEVEL_3_URGENT",
+    4: "LEVEL_4_EMERGENCY",
+}
+
+# Specialist mapping by condition name patterns
+SPECIALIST_MAPPING = {
+    # Cardiology
+    r"heart|cardiac|chest pain|hypertension|blood pressure": "Cardiologist",
+    # Pulmonology
+    r"lung|respiratory|breathing|asthma|bronchitis|pneumonia": "Pulmonologist",
+    # Gastroenterology
+    r"stomach|gastro|digestive|abdominal|liver|intestin|diarrhea|constipation": "Gastroenterologist",
+    # Neurology
+    r"headache|migraine|seizure|stroke|neurological|nerve|brain": "Neurologist",
+    # Dermatology
+    r"skin|rash|derma|acne|eczema|psoriasis": "Dermatologist",
+    # ENT (Ear, Nose, Throat)
+    r"ear|nose|throat|sinus|tonsil|hearing": "ENT Specialist",
+    # Orthopedics
+    r"bone|joint|muscle|back pain|arthritis|fracture|sprain": "Orthopedic Specialist",
+    # Endocrinology
+    r"diabetes|thyroid|hormone|endocrine": "Endocrinologist",
+    # Nephrology
+    r"kidney|renal|urin": "Nephrologist",
+    # Ophthalmology
+    r"eye|vision|ophthalm": "Ophthalmologist",
+    # General (default)
+    r".*": "General Physician",
+}
+
 
 class SymptomAnalysisService:
     """Service for analyzing symptoms and matching conditions."""
@@ -88,6 +122,68 @@ class SymptomAnalysisService:
         # Collapse multiple spaces into single underscore
         return re.sub(r"\s+", "_", symptom.strip().lower())
 
+    def _determine_triage_level(
+        self,
+        is_emergency: bool,
+        ranked_conditions: list[ConditionMatch],
+    ) -> tuple[int, str]:
+        """Determine triage level based on emergency status and condition severity.
+
+        Args:
+            is_emergency: Whether emergency detected
+            ranked_conditions: List of ranked condition matches
+
+        Returns:
+            Tuple of (triage_level: int, triage_label: str)
+        """
+        # LEVEL 4: Emergency - immediate medical attention
+        if is_emergency:
+            return (4, TRIAGE_LEVELS[4])
+
+        # No conditions matched
+        if not ranked_conditions:
+            return (1, TRIAGE_LEVELS[1])
+
+        # Check top condition severity
+        top_condition = ranked_conditions[0]
+        severity = top_condition.severity.lower()
+
+        # LEVEL 4: Critical severity
+        if severity == "critical":
+            return (4, TRIAGE_LEVELS[4])
+
+        # LEVEL 3: High severity or moderate with high confidence
+        if severity == "high" or (severity == "moderate" and top_condition.confidence_score >= 0.7):
+            return (3, TRIAGE_LEVELS[3])
+
+        # LEVEL 2: Moderate severity or low severity with high confidence
+        if severity == "moderate" or (severity == "low" and top_condition.confidence_score >= 0.7):
+            return (2, TRIAGE_LEVELS[2])
+
+        # LEVEL 1: Low severity, low confidence - self-care
+        return (1, TRIAGE_LEVELS[1])
+
+    def _get_recommended_specialist(self, condition_name: str, common_name: str | None) -> str:
+        """Get recommended specialist based on condition name.
+
+        Args:
+            condition_name: Medical condition name
+            common_name: Common/layman name
+
+        Returns:
+            Recommended specialist type
+        """
+        # Combine condition name and common name for better matching
+        search_text = f"{condition_name} {common_name or ''}".lower()
+
+        # Match against specialist patterns
+        for pattern, specialist in SPECIALIST_MAPPING.items():
+            if re.search(pattern, search_text, re.IGNORECASE):
+                return specialist
+
+        # Default to General Physician
+        return "General Physician"
+
     async def analyze_symptoms(
         self,
         user_id: UUID,
@@ -134,6 +230,8 @@ class SymptomAnalysisService:
                 user_id=saved_check.user_id,
                 reported_symptoms=saved_check.reported_symptoms,
                 is_emergency=True,
+                triage_level=4,
+                triage_label=TRIAGE_LEVELS[4],
                 emergency_alert=emergency_alert,
                 possible_conditions=[],  # Don't show regular conditions during emergency
                 recommendations=[],
@@ -151,6 +249,8 @@ class SymptomAnalysisService:
                 user_id=saved_check.user_id,
                 reported_symptoms=saved_check.reported_symptoms,
                 is_emergency=False,
+                triage_level=1,
+                triage_label=TRIAGE_LEVELS[1],
                 emergency_alert=None,
                 possible_conditions=[],
                 recommendations=[],
@@ -208,11 +308,16 @@ class SymptomAnalysisService:
             except Exception as e:
                 logger.warning(f"Failed to fetch recommendations: {e}")
 
+        # Determine triage level
+        triage_level, triage_label = self._determine_triage_level(False, ranked_conditions)
+
         return SymptomCheckResponse(
             id=saved_check.id,
             user_id=saved_check.user_id,
             reported_symptoms=saved_check.reported_symptoms,
             is_emergency=False,
+            triage_level=triage_level,
+            triage_label=triage_label,
             emergency_alert=None,
             possible_conditions=ranked_conditions,
             ml_predictions=ml_predictions,
@@ -457,6 +562,9 @@ class SymptomAnalysisService:
                 cs.symptom.name if hasattr(cs, "symptom") else cs.symptom_id for cs in matched_cs
             ]
 
+            # Get recommended specialist
+            specialist = self._get_recommended_specialist(condition.name, condition.common_name)
+
             ranked.append(
                 ConditionMatch(
                     condition_id=condition.id,
@@ -465,6 +573,7 @@ class SymptomAnalysisService:
                     confidence_score=round(confidence, 2),
                     severity=condition.severity.value,
                     matched_symptoms=matched_symptom_names,
+                    recommended_specialist=specialist,
                 )
             )
 

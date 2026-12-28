@@ -57,6 +57,7 @@ export interface ConditionMatch {
   confidence_score: number;
   severity: string;
   matched_symptoms: string[];
+  recommended_specialist: string | null;
 }
 
 export interface EmergencyAlert {
@@ -71,6 +72,8 @@ export interface SymptomCheckResponse {
   user_id: string;
   reported_symptoms: string[];
   is_emergency: boolean;
+  triage_level: number;
+  triage_label: string;
   emergency_alert: EmergencyAlert | null;
   possible_conditions: ConditionMatch[];
   recommendations: ConditionRecommendations[];
