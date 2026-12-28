@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.services.ml_prediction_service import MLPredictionService
 from app.application.services.recommendation_service import RecommendationService
+from app.application.services.urdu_symptom_mapper import urdu_mapper
 from app.domain.interfaces.condition_repository import IConditionRepository
 from app.domain.interfaces.emergency_rule_repository import IEmergencyRuleRepository
 from app.domain.interfaces.recommendation_repository import IRecommendationRepository
@@ -198,8 +199,12 @@ class SymptomAnalysisService:
         Returns:
             Symptom check response with conditions and emergency alerts
         """
-        # Normalize symptoms FIRST - handle both "chest pain" and "chest_pain" formats
-        normalized_symptoms = [self._normalize_symptom_name(s) for s in request.symptoms]
+        # STEP 1: Normalize symptoms - handle Urdu, Roman Urdu, and English
+        # First apply Urdu/Roman Urdu mapping to get English equivalents
+        urdu_normalized_symptoms = urdu_mapper.normalize_symptoms_list(request.symptoms)
+        
+        # Then apply standard normalization (spaces to underscores, lowercase)
+        normalized_symptoms = [self._normalize_symptom_name(s) for s in urdu_normalized_symptoms]
 
         # CRITICAL SAFETY CHECK: Check for emergency symptoms BEFORE anything else
         # First check hardcoded life-threatening symptoms

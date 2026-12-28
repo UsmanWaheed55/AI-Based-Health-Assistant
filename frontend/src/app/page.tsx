@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
 import BodyMap from '@/components/BodyMap';
+import VoiceInput from '@/components/VoiceInput';
 
 // Pakistan cities with Rescue 1122 availability
 const PAKISTAN_CITIES = [
@@ -741,8 +742,14 @@ export default function Home() {
                     onChange={(e) => setSymptomInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
                     placeholder={t.enterSymptoms}
-                    className="w-full pl-11 pr-4 py-3 text-[14px] border border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-500"
+                    className="w-full pl-11 pr-14 py-3 text-[14px] border border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-500"
                   />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    <VoiceInput
+                      onTranscript={(text) => setSymptomInput(text)}
+                      language={language}
+                    />
+                  </div>
                 </div>
                 <button
                   onClick={addSymptom}
