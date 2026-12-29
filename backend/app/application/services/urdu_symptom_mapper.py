@@ -11,7 +11,6 @@ URDU_SYMPTOM_MAPPING = {
     "tez bukhar": "fever",
     "high fever": "fever",
     "low fever": "fever",
-    
     # Headache
     "sar dard": "headache",
     "sir dard": "headache",
@@ -19,7 +18,6 @@ URDU_SYMPTOM_MAPPING = {
     "sar main dard": "headache",
     "headache": "headache",
     "migraine": "headache",
-    
     # Cough
     "khansi": "cough",
     "کھانسی": "cough",
@@ -27,7 +25,6 @@ URDU_SYMPTOM_MAPPING = {
     "cough": "cough",
     "dry cough": "cough",
     "khushk khansi": "cough",
-    
     # Chest Pain (EMERGENCY)
     "seene mein dard": "chest_pain",
     "seenay mein dard": "chest_pain",
@@ -36,7 +33,6 @@ URDU_SYMPTOM_MAPPING = {
     "chest pain": "chest_pain",
     "chest mein dard": "chest_pain",
     "dil ka dard": "chest_pain",
-    
     # Shortness of Breath (EMERGENCY)
     "sans lene mein takleef": "shortness_of_breath",
     "saans lene mein mushkil": "shortness_of_breath",
@@ -46,7 +42,6 @@ URDU_SYMPTOM_MAPPING = {
     "shortness of breath": "shortness_of_breath",
     "breathing difficulty": "shortness_of_breath",
     "cant breathe": "shortness_of_breath",
-    
     # Abdominal Pain
     "pait dard": "abdominal_pain",
     "pait mein dard": "abdominal_pain",
@@ -54,7 +49,6 @@ URDU_SYMPTOM_MAPPING = {
     "پیٹ درد": "abdominal_pain",
     "stomach pain": "abdominal_pain",
     "abdominal pain": "abdominal_pain",
-    
     # Dizziness / Vertigo
     "chakkar": "dizziness",
     "چکر": "dizziness",
@@ -62,7 +56,6 @@ URDU_SYMPTOM_MAPPING = {
     "sar ghumna": "dizziness",
     "dizziness": "dizziness",
     "vertigo": "dizziness",
-    
     # Vomiting / Nausea
     "ulti": "vomiting",
     "qay": "vomiting",
@@ -73,14 +66,12 @@ URDU_SYMPTOM_MAPPING = {
     "matli": "nausea",
     "متلی": "nausea",
     "jee machalna": "nausea",
-    
     # Sore Throat
     "gala kharab": "sore_throat",
     "gale mein dard": "sore_throat",
     "throat pain": "sore_throat",
     "sore throat": "sore_throat",
     "گلا خراب": "sore_throat",
-    
     # Runny Nose / Cold
     "nazla": "runny_nose",
     "zukam": "runny_nose",
@@ -88,7 +79,6 @@ URDU_SYMPTOM_MAPPING = {
     "زکام": "runny_nose",
     "runny nose": "runny_nose",
     "naak behna": "runny_nose",
-    
     # Body Aches
     "jism dard": "body_aches",
     "badan dard": "body_aches",
@@ -96,7 +86,6 @@ URDU_SYMPTOM_MAPPING = {
     "body pain": "body_aches",
     "body aches": "body_aches",
     "muscles dard": "body_aches",
-    
     # Fatigue / Weakness
     "thakan": "fatigue",
     "تھکان": "fatigue",
@@ -105,52 +94,44 @@ URDU_SYMPTOM_MAPPING = {
     "fatigue": "fatigue",
     "weakness": "weakness",
     "tired": "fatigue",
-    
     # Diarrhea
     "dast": "diarrhea",
     "اسہال": "diarrhea",
     "loose motion": "diarrhea",
     "diarrhea": "diarrhea",
     "pait kharab": "diarrhea",
-    
     # Constipation
     "qabz": "constipation",
     "قبض": "constipation",
     "constipation": "constipation",
     "pait saaf nahi": "constipation",
-    
     # Back Pain
     "kamar dard": "back_pain",
     "کمر درد": "back_pain",
     "peeth dard": "back_pain",
     "back pain": "back_pain",
     "lower back pain": "back_pain",
-    
     # Joint Pain
     "jorron mein dard": "joint_pain",
     "joron ka dard": "joint_pain",
     "جوڑوں میں درد": "joint_pain",
     "joint pain": "joint_pain",
     "gathiya": "joint_pain",
-    
     # Eye Pain / Problems
     "ankh mein dard": "eye_pain",
     "آنکھ میں درد": "eye_pain",
     "eye pain": "eye_pain",
     "nazar kamzor": "vision_problems",
     "نظر کمزور": "vision_problems",
-    
     # Ear Pain
     "kan mein dard": "ear_pain",
     "کان میں درد": "ear_pain",
     "ear pain": "ear_pain",
-    
     # Toothache
     "dant dard": "toothache",
     "دانت درد": "toothache",
     "tooth pain": "toothache",
     "toothache": "toothache",
-    
     # Rash / Skin Problems
     "khujli": "itching",
     "خارش": "itching",
@@ -158,68 +139,56 @@ URDU_SYMPTOM_MAPPING = {
     "skin rash": "rash",
     "daane": "rash",
     "دانے": "rash",
-    
     # Swelling
     "sujan": "swelling",
     "سوجن": "swelling",
     "swelling": "swelling",
     "phoola hua": "swelling",
-    
     # Bleeding
     "khoon behna": "bleeding",
     "خون بہنا": "bleeding",
     "bleeding": "bleeding",
-    
     # Difficulty Swallowing
     "nigalne mein takleef": "difficulty_swallowing",
     "nigalne mein mushkil": "difficulty_swallowing",
     "نگلنے میں تکلیف": "difficulty_swallowing",
     "difficulty swallowing": "difficulty_swallowing",
-    
     # Loss of Consciousness (EMERGENCY)
     "behosh": "unconscious",
     "بے ہوش": "unconscious",
     "unconscious": "unconscious",
     "hosh kho dena": "unconscious",
-    
     # Seizure (EMERGENCY)
     "daura": "seizure",
     "دورہ": "seizure",
     "mirgi ka daura": "seizure",
     "seizure": "seizure",
     "convulsions": "seizure",
-    
     # Heart Palpitations
     "dil ki dharkan tez": "palpitations",
     "دل کی دھڑکن تیز": "palpitations",
     "palpitations": "palpitations",
     "heart racing": "palpitations",
-    
     # High Blood Pressure
     "blood pressure ziada": "high_blood_pressure",
     "bp high": "high_blood_pressure",
     "hypertension": "hypertension",
-    
     # Low Blood Pressure
     "blood pressure kam": "low_blood_pressure",
     "bp low": "low_blood_pressure",
     "hypotension": "hypotension",
-    
     # Diabetes symptoms
     "sugar ziada": "high_blood_sugar",
     "diabetes": "diabetes",
     "sugar ki bimari": "diabetes",
-    
     # Urination problems
     "peshab mein jalan": "burning_urination",
     "پیشاب میں جلن": "burning_urination",
     "bar bar peshab": "frequent_urination",
-    
     # Sleep problems
     "neend na aana": "insomnia",
     "نیند نہ آنا": "insomnia",
     "insomnia": "insomnia",
-    
     # Anxiety / Stress
     "ghabra": "anxiety",
     "فکر": "anxiety",

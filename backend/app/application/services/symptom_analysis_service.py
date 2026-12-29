@@ -202,7 +202,7 @@ class SymptomAnalysisService:
         # STEP 1: Normalize symptoms - handle Urdu, Roman Urdu, and English
         # First apply Urdu/Roman Urdu mapping to get English equivalents
         urdu_normalized_symptoms = urdu_mapper.normalize_symptoms_list(request.symptoms)
-        
+
         # Then apply standard normalization (spaces to underscores, lowercase)
         normalized_symptoms = [self._normalize_symptom_name(s) for s in urdu_normalized_symptoms]
 
