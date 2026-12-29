@@ -55,6 +55,9 @@ const translations = {
     routineDoctor: 'Routine Doctor Consultation',
     urgentCare: 'Urgent Medical Attention',
     emergency: 'Medical Emergency',
+    noneYet: 'None yet',
+    quickAdd: 'Quick add:',
+    addOneSymptom: 'Add at least 1 symptom above to run AI analysis.',
   },
   ur: {
     welcomeBack: '!خوش آمدید',
@@ -81,6 +84,9 @@ const translations = {
     routineDoctor: 'معمول کا ڈاکٹر مشاورت',
     urgentCare: 'فوری طبی توجہ',
     emergency: 'طبی ایمرجنسی',
+    noneYet: 'ابھی تک نہیں',
+    quickAdd: 'فوری شامل کریں:',
+    addOneSymptom: 'AI تجزیہ شروع کرنے کے لیے اوپر کم از کم 1 علامت شامل کریں۔',
   },
 };
 
@@ -97,6 +103,16 @@ const specialistTranslations: Record<string, string> = {
   'Nephrologist': 'ماہر گردہ',
   'Ophthalmologist': 'ماہر آنکھ',
   'General Physician': 'عام ڈاکٹر',
+};
+
+// Quick symptom translations (English -> Urdu display, but always pass English to backend)
+const quickSymptomTranslations: Record<string, string> = {
+  'Fever': 'بخار',
+  'Headache': 'سر درد',
+  'Cough': 'کھانسی',
+  'Fatigue': 'تھکاوٹ',
+  'Chest Pain': 'سینے میں درد',
+  'Shortness of Breath': 'سانس لینے میں دشواری',
 };
 
 export default function Home() {
@@ -515,7 +531,7 @@ export default function Home() {
         day: 'numeric',
         timeZone: 'Asia/Karachi'
       })
-    : 'None yet';
+    : t.noneYet;
 
   // Helper function to format recommendation type
   const formatRecommendationType = (type: string): { label: string; icon: string; bgColor: string; borderColor: string; textColor: string } => {
@@ -769,7 +785,7 @@ export default function Home() {
 
               {/* Quick-Select Symptom Chips */}
               <div className="mb-4">
-                <p className="text-[12px] font-medium text-slate-600 mb-2">Quick add:</p>
+                <p className="text-[12px] font-medium text-slate-600 mb-2">{t.quickAdd}</p>
                 <div className="flex flex-wrap gap-2">
                   {quickSymptoms.map((symptom) => (
                     <button
@@ -783,7 +799,7 @@ export default function Home() {
                       }`}
                     >
                       <span className="text-[16px] leading-none">+</span>
-                      {symptom}
+                      {isUrdu ? quickSymptomTranslations[symptom] : symptom}
                     </button>
                   ))}
                 </div>
@@ -838,7 +854,7 @@ export default function Home() {
                       {t.checkNow}
                     </span>
                   </button>
-                  <p className="text-[12px] text-slate-500 text-center mt-2">Add at least 1 symptom above to run AI analysis.</p>
+                  <p className="text-[12px] text-slate-500 text-center mt-2">{t.addOneSymptom}</p>
                 </div>
               ) : (
                 <button
