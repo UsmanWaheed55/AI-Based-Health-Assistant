@@ -190,4 +190,4 @@ export const api = {
   },
 };
 
-export { ApiError, setSessionExpiredHandler };
+export { ApiError };
