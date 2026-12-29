@@ -19,6 +19,7 @@ const PAKISTAN_CITIES = [
   { name: 'Peshawar', has1122: true, province: 'KP' },
   { name: 'Quetta', has1122: true, province: 'Balochistan' },
   { name: 'Multan', has1122: true, province: 'Punjab' },
+  { name: 'Mianwali', has1122: true, province: 'Punjab' },
   { name: 'Faisalabad', has1122: true, province: 'Punjab' },
   { name: 'Swat', has1122: true, province: 'KP' },
   { name: 'Gilgit', has1122: false, province: 'GB' },
