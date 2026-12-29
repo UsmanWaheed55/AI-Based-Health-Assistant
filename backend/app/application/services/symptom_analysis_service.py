@@ -284,6 +284,7 @@ class SymptomAnalysisService:
                         confidence_score=round(result.score, 2),
                         severity="unknown",
                         matched_symptoms=normalized_symptoms,
+                        recommended_specialist=None,
                     )
                     for result in ml_results
                 ]

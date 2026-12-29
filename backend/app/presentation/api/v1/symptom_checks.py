@@ -137,6 +137,7 @@ async def get_symptom_check_history(
                         confidence_score=prediction.confidence_score,
                         severity=prediction.condition.severity.value,
                         matched_symptoms=[],  # Historical data - symptoms already in check
+                        recommended_specialist=None,  # Historical data - not stored
                     )
                 )
 
@@ -146,6 +147,8 @@ async def get_symptom_check_history(
                 user_id=check.user_id,
                 reported_symptoms=check.reported_symptoms,
                 is_emergency=False,  # Historical data - stored separately if needed
+                triage_level=1,  # Historical data - default to level 1
+                triage_label="LEVEL_1_SELF_CARE",  # Historical data - default
                 emergency_alert=None,
                 possible_conditions=possible_conditions,
                 medical_disclaimer="Historical record - consult a healthcare provider for current assessment.",
@@ -202,6 +205,8 @@ async def get_symptom_check(
         user_id=symptom_check.user_id,
         reported_symptoms=symptom_check.reported_symptoms,
         is_emergency=False,  # Reconstruct from data if needed
+        triage_level=1,  # Historical data - default to level 1
+        triage_label="LEVEL_1_SELF_CARE",  # Historical data - default
         emergency_alert=None,
         possible_conditions=[],  # Stored checks don't re-calculate
         medical_disclaimer="Historical record - consult a healthcare provider for current assessment.",
