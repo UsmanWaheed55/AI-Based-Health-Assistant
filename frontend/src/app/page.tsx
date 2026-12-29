@@ -5,6 +5,8 @@ import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
 import BodyMap from '@/components/BodyMap';
 import VoiceInput from '@/components/VoiceInput';
+import HospitalFinder from '@/components/HospitalFinder';
+import SeasonalAlerts from '@/components/SeasonalAlerts';
 
 // Pakistan cities with Rescue 1122 availability
 const PAKISTAN_CITIES = [
@@ -661,6 +663,11 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Pakistan Seasonal Health Alerts */}
+            <div className="mb-6">
+              <SeasonalAlerts language={language} />
+            </div>
+
             {/* 4 Quick Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
               <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
@@ -864,6 +871,17 @@ export default function Home() {
                       setSymptoms([...symptoms, symptom]);
                     }
                   }}
+                  language={language}
+                />
+              </div>
+            )}
+
+            {/* Quick Access Hospital Finder */}
+            {!checkResult && symptoms.length === 0 && (
+              <div className="mb-5">
+                <HospitalFinder
+                  city={selectedCity}
+                  recommendedSpecialist={null}
                   language={language}
                 />
               </div>
@@ -1094,6 +1112,17 @@ export default function Home() {
                       </svg>
                     </div>
                     <p className="text-[15px] text-[#475569]">No matching conditions found for the reported symptoms.</p>
+                  </div>
+                )}
+
+                {/* Hospital Finder - Show for non-emergency results */}
+                {!checkResult.is_emergency && checkResult.possible_conditions.length > 0 && (
+                  <div className="mt-6">
+                    <HospitalFinder
+                      city={selectedCity}
+                      recommendedSpecialist={checkResult.possible_conditions[0]?.recommended_specialist}
+                      language={language}
+                    />
                   </div>
                 )}
 
