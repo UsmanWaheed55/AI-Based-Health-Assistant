@@ -1,5 +1,6 @@
 'use client';
 
+// MediNova AI - Pakistan Health Assistant
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
