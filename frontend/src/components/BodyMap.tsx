@@ -116,7 +116,6 @@ export default function BodyMap({ onSymptomSelect, language }: BodyMapProps) {
   const frontRegions = BODY_REGIONS.filter(r => !['upper_back', 'lower_back'].includes(r.id));
   const backRegions = BODY_REGIONS.filter(r => ['upper_back', 'lower_back', 'head'].includes(r.id));
 
-  const currentRegions = view === 'front' ? frontRegions : backRegions;
   const selectedRegionData = BODY_REGIONS.find(r => r.id === selectedRegion);
 
   return (

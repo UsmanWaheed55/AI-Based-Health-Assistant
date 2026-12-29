@@ -1268,12 +1268,6 @@ export default function Home() {
                               timeZone: 'Asia/Karachi'
                             })}
                           </span>
-                              day: 'numeric',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
                         </div>
                       </div>
 
