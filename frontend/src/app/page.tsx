@@ -518,7 +518,7 @@ export default function Home() {
     : 'None yet';
 
   // Helper function to format recommendation type
-  const formatRecommendationType = (type: string) => {
+  const formatRecommendationType = (type: string): { label: string; icon: string; bgColor: string; borderColor: string; textColor: string } => {
     const typeMap: Record<string, { label: string; icon: string; bgColor: string; borderColor: string; textColor: string }> = {
       'SELF_CARE': { label: 'Self Care', icon: '🏠', bgColor: 'bg-blue-50', borderColor: 'border-blue-200', textColor: 'text-blue-700' },
       'MEDICATION': { label: 'OTC Medicine', icon: '💊', bgColor: 'bg-purple-50', borderColor: 'border-purple-200', textColor: 'text-purple-700' },
