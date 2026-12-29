@@ -1,7 +1,6 @@
 """Urdu and Roman Urdu symptom mapping service."""
 
 import re
-from typing import Any
 
 # Comprehensive Roman Urdu, Urdu, and English symptom mapping
 # Maps common Pakistani expressions to standardized English symptom keys
