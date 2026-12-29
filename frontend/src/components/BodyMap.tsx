@@ -113,9 +113,6 @@ export default function BodyMap({ onSymptomSelect, language }: BodyMapProps) {
     return '#E2E8F0';
   };
 
-  const frontRegions = BODY_REGIONS.filter(r => !['upper_back', 'lower_back'].includes(r.id));
-  const backRegions = BODY_REGIONS.filter(r => ['upper_back', 'lower_back', 'head'].includes(r.id));
-
   const selectedRegionData = BODY_REGIONS.find(r => r.id === selectedRegion);
 
   return (
