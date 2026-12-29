@@ -24,13 +24,19 @@ async def init_database() -> None:
     settings = get_settings()
 
     engine_kwargs: dict[str, Any] = {"echo": settings.database_echo}
-    if not settings.database_url.startswith("sqlite"):
+    
+    # SQLite-specific settings
+    if settings.is_sqlite:
+        engine_kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        # PostgreSQL-specific settings
         engine_kwargs.update(
             {
                 "pool_size": settings.database_pool_size,
                 "max_overflow": settings.database_max_overflow,
                 "pool_timeout": settings.database_pool_timeout,
                 "pool_recycle": settings.database_pool_recycle,
+                "pool_pre_ping": True,  # Auto-reconnect on dropped connections
             }
         )
 

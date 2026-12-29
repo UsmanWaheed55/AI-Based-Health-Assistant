@@ -1,6 +1,6 @@
 """Centralized application settings."""
 
-
+import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -52,6 +52,23 @@ class Settings(BaseSettings):
     # ML
     ml_model_path: str = "ml/artifacts/health_model.joblib"
 
+    def __init__(self, **kwargs):
+        """Initialize settings and handle DATABASE_URL conversion."""
+        super().__init__(**kwargs)
+        
+        # Check for DATABASE_URL environment variable (Vercel/Neon convention)
+        env_database_url = os.getenv("DATABASE_URL")
+        if env_database_url:
+            # Replace postgres:// with postgresql:// for SQLAlchemy compatibility
+            if env_database_url.startswith("postgres://"):
+                env_database_url = env_database_url.replace("postgres://", "postgresql://", 1)
+            
+            # Use asyncpg driver for PostgreSQL
+            if env_database_url.startswith("postgresql://") and "+asyncpg" not in env_database_url:
+                env_database_url = env_database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            
+            self.database_url = env_database_url
+
     @property
     def cors_origins_list(self) -> list[str]:
         """Get CORS origins as list."""
@@ -66,6 +83,11 @@ class Settings(BaseSettings):
     def is_development(self) -> bool:
         """Check if running in development."""
         return self.app_env == "development"
+    
+    @property
+    def is_sqlite(self) -> bool:
+        """Check if using SQLite database."""
+        return self.database_url.startswith("sqlite")
 
 
 # Global settings instance
