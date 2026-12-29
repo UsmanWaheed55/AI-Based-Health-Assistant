@@ -1,7 +1,7 @@
 'use client';
 
 // MediNova AI - Pakistan Health Assistant
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
 import BodyMap from '@/components/BodyMap';
@@ -116,7 +116,7 @@ const quickSymptomTranslations: Record<string, string> = {
 };
 
 export default function Home() {
-  const { user, loading, login, register, logout } = useAuth();
+  const { user, loading, sessionExpired, login, register, logout, clearSessionExpiredMessage } = useAuth();
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -150,10 +150,18 @@ export default function Home() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
 
+  // Clear session expired message when switching auth modes
+  useEffect(() => {
+    if (sessionExpired) {
+      clearSessionExpiredMessage();
+    }
+  }, [authMode]);
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
     setAuthLoading(true);
+    clearSessionExpiredMessage(); // Clear session expired message on login attempt
 
     try {
       if (authMode === 'login') {
@@ -447,6 +455,12 @@ export default function Home() {
                       </button>
                     </div>
                   </div>
+
+                  {sessionExpired && (
+                    <div className="text-[13px] text-[#D97706] bg-[#FFFBEB] px-3.5 py-2.5 rounded-lg border border-[#FDE68A]">
+                      Session expired. Please sign in again.
+                    </div>
+                  )}
 
                   {authError && (
                     <div className="text-[13px] text-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg border border-[#FEE2E2]">

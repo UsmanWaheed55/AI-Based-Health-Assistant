@@ -88,6 +88,13 @@ class ApiError extends Error {
   }
 }
 
+// Global session expiry handler - will be set by AuthProvider
+let sessionExpiredHandler: (() => void) | null = null;
+
+export function setSessionExpiredHandler(handler: () => void) {
+  sessionExpiredHandler = handler;
+}
+
 async function fetchAPI<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -106,9 +113,18 @@ async function fetchAPI<T>(
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+    const errorMessage = errorData.detail || `Request failed with status ${response.status}`;
+    
+    // Check for 401 Unauthorized or "User not found" error
+    if (response.status === 401 || errorMessage.toLowerCase().includes('user not found')) {
+      if (sessionExpiredHandler) {
+        sessionExpiredHandler();
+      }
+    }
+    
     throw new ApiError(
       response.status,
-      errorData.detail || `Request failed with status ${response.status}`,
+      errorMessage,
       errorData
     );
   }
@@ -174,4 +190,4 @@ export const api = {
   },
 };
 
-export { ApiError };
+export { ApiError, setSessionExpiredHandler };
