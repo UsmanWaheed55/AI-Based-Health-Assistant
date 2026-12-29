@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
 
     # CORS
-    cors_origins: str = "http://localhost:3000,http://localhost:8000"
+    cors_origins: str = "http://localhost:3000,http://localhost:8000,https://ai-based-health-assistant-i2nh.vercel.app"
 
     # Logging
     log_level: str = "INFO"
@@ -66,6 +66,28 @@ class Settings(BaseSettings):
             # Use asyncpg driver for PostgreSQL
             if env_database_url.startswith("postgresql://") and "+asyncpg" not in env_database_url:
                 env_database_url = env_database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            
+            # Strip unsupported asyncpg query parameters (sslmode, channel_binding)
+            # These are psycopg2 parameters that asyncpg doesn't support
+            if "?" in env_database_url:
+                from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+                parsed = urlparse(env_database_url)
+                query_params = parse_qs(parsed.query)
+                
+                # Remove unsupported parameters
+                query_params.pop('sslmode', None)
+                query_params.pop('channel_binding', None)
+                
+                # Rebuild URL with cleaned query string
+                new_query = urlencode(query_params, doseq=True)
+                env_database_url = urlunparse((
+                    parsed.scheme,
+                    parsed.netloc,
+                    parsed.path,
+                    parsed.params,
+                    new_query,
+                    parsed.fragment
+                ))
             
             self.database_url = env_database_url
 

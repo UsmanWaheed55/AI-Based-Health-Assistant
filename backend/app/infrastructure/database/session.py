@@ -37,6 +37,7 @@ async def init_database() -> None:
                 "pool_timeout": settings.database_pool_timeout,
                 "pool_recycle": settings.database_pool_recycle,
                 "pool_pre_ping": True,  # Auto-reconnect on dropped connections
+                "connect_args": {"ssl": "require"},  # Required for Neon PostgreSQL
             }
         )
 

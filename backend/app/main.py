@@ -55,10 +55,10 @@ def create_app() -> FastAPI:
     )
 
     # CORS middleware - MUST be added before other middleware
-    # Temporarily using wildcard for debugging
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # Allow all origins for now
+        allow_origins=settings.cors_origins_list,
+        allow_origin_regex=r"https://.*\.vercel\.app",  # Allow all Vercel preview deployments
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
