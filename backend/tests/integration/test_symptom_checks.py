@@ -191,7 +191,7 @@ async def test_emergency_rule_priority(db_session: AsyncSession, test_user: User
         rule_name="Severe Chest Pain Emergency",
         description="Severe chest pain requires immediate attention",
         urgency=Urgency.EMERGENCY,
-        action_required="Call 911 immediately",
+        action_required="Call 1122 immediately",
         is_active=True,
     )
     db_session.add(emergency_rule)
@@ -219,7 +219,7 @@ async def test_emergency_rule_priority(db_session: AsyncSession, test_user: User
     assert result.is_emergency is True
     assert result.emergency_alert is not None
     assert result.emergency_alert.urgency == "emergency"
-    assert "911" in result.emergency_alert.action_required.lower()
+    assert "1122" in result.emergency_alert.action_required.lower()
     # No regular conditions should be shown during emergency
     assert len(result.possible_conditions) == 0
 

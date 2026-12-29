@@ -163,7 +163,7 @@ class TestRecommendationService:
         assert result.has_recommendations is False
         assert len(result.emergency_guidance) > 0
         assert (
-            "911" in result.emergency_guidance[0].content
+            "1122" in result.emergency_guidance[0].content
             or "emergency" in result.emergency_guidance[0].content.lower()
         )
 
@@ -281,7 +281,7 @@ class TestMedicalDisclaimer:
         """Test that severity guidance appropriately emphasizes professional care."""
         # Critical should mention emergency
         assert "emergency" in SEVERITY_GUIDANCE[Severity.CRITICAL].lower()
-        assert "911" in SEVERITY_GUIDANCE[Severity.CRITICAL]
+        assert "1122" in SEVERITY_GUIDANCE[Severity.CRITICAL]
 
         # High should emphasize prompt attention
         assert (

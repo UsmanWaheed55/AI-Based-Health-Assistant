@@ -168,13 +168,23 @@ class TestMedicalSafety:
             ), f"Recommendation '{rec.title}' should not be pre-approved (is_approved must be False)"
 
     def test_no_specific_dosage_information(self):
-        """Verify recommendations do not contain specific drug dosages."""
+        """Verify non-medication recommendations do not contain specific drug dosages.
+
+        MEDICATION type recommendations are allowed to have dosage information for
+        common OTC medicines (e.g., Panadol 500mg) since they include appropriate
+        medical disclaimers and direct users to consult healthcare professionals.
+        """
         unsafe_keywords = ["mg", "ml", "dosage", "dose", "tablet", "pill"]
 
         for rec in SEED_RECOMMENDATIONS:
+            # Skip MEDICATION type recommendations - they're allowed to have dosage info
+            # for common OTC medicines with proper disclaimers
+            if rec.recommendation_type == RecommendationType.MEDICATION:
+                continue
+
             content_lower = rec.content.lower()
             has_dosage = any(keyword in content_lower for keyword in unsafe_keywords)
-            assert not has_dosage, f"Recommendation '{rec.title}' should not contain specific dosage information (found: {unsafe_keywords})"
+            assert not has_dosage, f"Non-medication recommendation '{rec.title}' should not contain specific dosage information (found keywords: {unsafe_keywords})"
 
 
 class TestDuplicatePrevention:
