@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
-import { translations, specialistTranslations, quickSymptomTranslations, severityTranslations } from '@/lib/translations';
+import { translations, specialistTranslations, quickSymptomTranslations } from '@/lib/translations';
 import BodyMap from '@/components/BodyMap';
 import VoiceInput from '@/components/VoiceInput';
 import HospitalFinder from '@/components/HospitalFinder';
