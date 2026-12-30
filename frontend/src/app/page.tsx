@@ -102,6 +102,24 @@ export default function Home() {
     }
   }, [authMode]);
 
+  // Load symptom check history on mount when user is logged in
+  useEffect(() => {
+    if (user && !loading) {
+      loadHistoryQuietly();
+    }
+  }, [user, loading]);
+
+  // Helper function to load history without showing the history view
+  const loadHistoryQuietly = async () => {
+    try {
+      const historyData = await api.getSymptomCheckHistory();
+      setHistory(historyData);
+    } catch (error) {
+      console.error('Failed to load history:', error);
+      // Silently fail - don't show error to user unless they click History button
+    }
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
@@ -150,6 +168,9 @@ export default function Home() {
       const result = await api.createSymptomCheck({ symptoms });
       setCheckResult(result);
       setSymptoms([]);
+      
+      // Refresh history stats immediately after successful check
+      await loadHistoryQuietly();
     } catch (error) {
       if (error instanceof ApiError) {
         setCheckError(error.message);
@@ -867,155 +888,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-
-            {/* Enhanced Symptom Checker Card */}
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 mb-5">
-              <div className="flex items-center gap-2 mb-5">
-                <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <h2 className="text-[20px] font-bold text-[#0F172A]">{t.checkSymptoms}</h2>
-              </div>
-
-              <div className="flex gap-2 mb-3">
-                <div className="relative flex-1">
-                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                  <input
-                    type="text"
-                    value={symptomInput}
-                    onChange={(e) => setSymptomInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
-                    placeholder={t.enterSymptoms}
-                    className="w-full pl-11 pr-14 py-3 text-[14px] border border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-500"
-                  />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <VoiceInput
-                      onTranscript={(text) => setSymptomInput(text)}
-                      language={language}
-                    />
-                  </div>
-                </div>
-                <button
-                  onClick={addSymptom}
-                  className="px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-[14px] font-semibold rounded-xl transition-all shadow-sm"
-                >
-                  {t.addSymptom}
-                </button>
-              </div>
-
-              {/* Quick-Select Symptom Chips */}
-              <div className="mb-4">
-                <p className="text-[12px] font-medium text-slate-600 mb-2">{t.quickAdd}</p>
-                <div className="flex flex-wrap gap-2">
-                  {quickSymptoms.map((symptom) => (
-                    <button
-                      key={symptom}
-                      onClick={() => addQuickSymptom(symptom)}
-                      disabled={symptoms.includes(symptom)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                        symptoms.includes(symptom)
-                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 cursor-pointer'
-                      }`}
-                    >
-                      <span className="text-[16px] leading-none">+</span>
-                      {isUrdu ? quickSymptomTranslations[symptom] : symptom}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {symptoms.length > 0 && (
-                <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border border-[#CCFBF1]">
-                  <p className="text-[13px] font-semibold text-[#0F172A] mb-3">Your Symptoms ({symptoms.length}):</p>
-                  <div className="flex flex-wrap gap-2">
-                    {symptoms.map((symptom, index) => (
-                      <span
-                        key={symptom}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all hover:scale-105 ${
-                          index % 4 === 0 ? 'bg-teal-50 text-teal-700 border border-teal-200' :
-                          index % 4 === 1 ? 'bg-sky-50 text-sky-700 border border-sky-200' :
-                          index % 4 === 2 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
-                          'bg-amber-50 text-amber-700 border border-amber-200'
-                        }`}
-                      >
-                        {symptom}
-                        <button
-                          onClick={() => removeSymptom(symptom)}
-                          className="hover:scale-110 transition-transform"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {checkError && (
-                <div className="mb-4 text-sm text-[#DC2626] bg-[#FEF2F2] px-4 py-3 rounded-xl border border-[#FEE2E2]">
-                  {checkError}
-                </div>
-              )}
-
-              {/* Improved Analyze Button */}
-              {symptoms.length === 0 ? (
-                <div>
-                  <button
-                    disabled
-                    className="w-full bg-slate-200 text-slate-500 py-3.5 px-4 rounded-xl font-bold text-[15px] cursor-not-allowed"
-                  >
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="w-5 h-5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                      </svg>
-                      {t.checkNow}
-                    </span>
-                  </button>
-                  <p className="text-[12px] text-slate-500 text-center mt-2">{t.addOneSymptom}</p>
-                </div>
-              ) : (
-                <button
-                  onClick={handleSymptomCheck}
-                  disabled={checkLoading}
-                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 text-white py-3.5 px-4 rounded-xl font-bold text-[15px] transition-all shadow-md hover:shadow-lg disabled:cursor-not-allowed disabled:shadow-none"
-                >
-                  {checkLoading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <div className="inline-block h-5 w-5 animate-spin rounded-full border-3 border-solid border-current border-r-transparent"></div>
-                      Analyzing Symptoms...
-                    </span>
-                  ) : (
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      {t.checkNow}
-                    </span>
-                  )}
-                </button>
-              )}
-            </div>
-
-            {/* Interactive Body Map */}
-            {!checkResult && (
-              <div className="mb-5">
-                <BodyMap
-                  onSymptomSelect={(symptom) => {
-                    if (!symptoms.includes(symptom)) {
-                      setSymptoms([...symptoms, symptom]);
-                    }
-                  }}
-                  language={language}
-                />
-              </div>
-            )}
 
             {/* Quick Access Hospital Finder */}
             {!checkResult && symptoms.length === 0 && (
