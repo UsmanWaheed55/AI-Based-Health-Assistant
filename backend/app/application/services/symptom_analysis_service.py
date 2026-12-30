@@ -493,10 +493,33 @@ class SymptomAnalysisService:
         if not condition_matches:
             return None
 
-        # Collect all condition IDs and check for emergency rules in one query
-        condition_ids = [condition.id for condition, _condition_symptoms in condition_matches]
+        # STRICT FILTERING: Only trigger emergency for conditions where user has
+        # a significant proportion of the condition's symptoms (at least 50% match)
+        # This prevents false alarms from partial/unrelated matches
+        qualified_condition_ids = []
+        for condition, condition_symptoms in condition_matches:
+            matched_cs = [cs for cs in condition_symptoms if cs.symptom_id in symptom_ids]
+            if not matched_cs:
+                continue
+            
+            # Calculate match ratio
+            match_ratio = len(matched_cs) / len(condition_symptoms)
+            
+            # Only qualify if at least 50% of condition symptoms are matched
+            # AND at least one primary symptom is matched (if condition has primary symptoms)
+            primary_symptoms = [cs for cs in condition_symptoms if cs.is_primary]
+            primary_matched = any(cs.symptom_id in symptom_ids for cs in primary_symptoms)
+            
+            # Require either: 50%+ match ratio, OR a primary symptom match with 30%+ ratio
+            if match_ratio >= 0.5 or (primary_matched and match_ratio >= 0.3):
+                qualified_condition_ids.append(condition.id)
+
+        if not qualified_condition_ids:
+            return None
+
+        # Check for emergency rules only for qualified conditions
         active_emergency_rules = await self.emergency_rule_repo.find_active_by_condition_ids(
-            condition_ids
+            qualified_condition_ids
         )
 
         # If any active emergency rule exists, trigger emergency
@@ -547,22 +570,32 @@ class SymptomAnalysisService:
             avg_weight = sum(cs.weight for cs in matched_cs) / num_matched
             has_primary = any(cs.is_primary for cs in matched_cs)
 
-            # Confidence formula:
-            # - Absolute match count is important (40%): rewards matching more symptoms
+            # Confidence formula with better differentiation:
+            # - Absolute match count (35%): rewards matching more symptoms
             # - Average weight (30%): quality of matches
-            # - Match ratio (20%): percentage of condition's symptoms matched
-            # - Primary symptom bonus (10%): if key symptom is present
+            # - Match ratio (25%): percentage of condition's symptoms matched
+            # - Primary symptom bonus (8%): if key symptom is present
+            # - Specificity bonus (2%): rewards conditions with fewer total symptoms (more specific)
 
             # Normalize matched count to 0-1 scale (assume max 10 symptoms)
             normalized_count = min(1.0, num_matched / 5.0)
+            
+            # Specificity: conditions with fewer symptoms are more specific
+            # If a condition has 2 symptoms and both match, it's more specific than 
+            # a condition with 10 symptoms where 2 match
+            specificity = 1.0 / (1.0 + (total_condition_symptoms - num_matched) * 0.1)
 
-            confidence = min(
-                1.0,
-                normalized_count * 0.4  # Reward matching multiple symptoms
-                + avg_weight * 0.3  # Quality of matches
-                + match_ratio * 0.2  # Completeness
-                + (0.1 if has_primary else 0.0),  # Primary symptom bonus
+            # Base confidence calculation
+            confidence = (
+                normalized_count * 0.35  # Match count importance
+                + avg_weight * 0.30      # Quality of matches
+                + match_ratio * 0.25     # Completeness
+                + (0.08 if has_primary else 0.0)  # Primary symptom bonus
+                + specificity * 0.02     # Specificity bonus
             )
+            
+            # Cap at 1.0
+            confidence = min(1.0, confidence)
 
             matched_symptom_names = [
                 cs.symptom.name if hasattr(cs, "symptom") else cs.symptom_id for cs in matched_cs
@@ -583,8 +616,19 @@ class SymptomAnalysisService:
                 )
             )
 
-        # Sort by confidence (highest first)
-        ranked.sort(key=lambda x: x.confidence_score, reverse=True)
+        # Sort by confidence (highest first), then by number of matched symptoms as tie-breaker
+        # This ensures conditions with same confidence but more symptom matches rank higher
+        ranked.sort(key=lambda x: (x.confidence_score, len(x.matched_symptoms)), reverse=True)
+
+        # Apply ranking adjustment for better differentiation
+        # Reduce scores slightly for lower-ranked items to create visible separation
+        for i, condition in enumerate(ranked):
+            if i > 0:
+                # Apply a small penalty (1-3%) to lower ranks to differentiate scores
+                # This creates natural separation while maintaining relative ordering
+                rank_penalty = i * 0.015  # 1.5% per rank
+                adjusted_score = max(0.0, condition.confidence_score - rank_penalty)
+                condition.confidence_score = round(adjusted_score, 2)
 
         # Return top 5 matches
         return ranked[:5]

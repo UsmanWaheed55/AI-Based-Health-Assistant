@@ -163,8 +163,44 @@ export default function SeasonalAlerts({ language }: SeasonalAlertsProps) {
     return null;
   }
 
+  // Get current month (1-12) to dynamically order alerts by seasonal relevance
+  const currentMonth = new Date().getMonth() + 1; // JavaScript months are 0-indexed
+  
+  // Priority scoring based on Pakistan's seasons and current month
+  const getPriority = (alertId: string): number => {
+    switch (alertId) {
+      case 'dengue':
+        // Dengue: July-November (monsoon/post-monsoon)
+        if (currentMonth >= 7 && currentMonth <= 11) return 10; // High priority in season
+        return 3; // Lower priority out of season
+      
+      case 'smog':
+        // Smog: November-February (winter)
+        if (currentMonth === 11 || currentMonth === 12 || currentMonth === 1 || currentMonth === 2) return 10;
+        return 2;
+      
+      case 'heatwave':
+        // Heatwave: May-August (summer)
+        if (currentMonth >= 5 && currentMonth <= 8) return 10;
+        return 2;
+      
+      case 'flu':
+        // Flu: Year-round but higher in transitional months
+        if (currentMonth === 3 || currentMonth === 4 || currentMonth === 10 || currentMonth === 11) return 7;
+        return 5; // Always somewhat relevant
+      
+      default:
+        return 5;
+    }
+  };
+
+  // Sort alerts by current seasonal relevance
+  const sortedAlerts = [...seasonalAlerts].sort((a, b) => {
+    return getPriority(b.id) - getPriority(a.id); // Descending order (highest priority first)
+  });
+
   // Show only first 2 alerts when collapsed
-  const displayedAlerts = isExpanded ? seasonalAlerts : seasonalAlerts.slice(0, 2);
+  const displayedAlerts = isExpanded ? sortedAlerts : sortedAlerts.slice(0, 2);
 
   return (
     <div className="bg-gradient-to-r from-[#FFFBEB] to-[#FEF3C7] rounded-2xl border-2 border-[#FDE68A] p-5 shadow-sm">
