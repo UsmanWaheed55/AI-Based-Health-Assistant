@@ -548,6 +548,21 @@ class SymptomAnalysisService:
         # Rules are already sorted by urgency (most urgent first)
         if active_emergency_rules:
             rule = active_emergency_rules[0]
+            
+            # CRITICAL SAFETY CHECK: Verify the emergency alert is appropriate
+            # For "Chest Pain" alerts, user MUST have actually entered chest pain symptoms
+            if "chest pain" in rule.rule_name.lower() or "cardiac" in rule.rule_name.lower():
+                # Check if user actually has chest pain symptoms
+                chest_pain_symptoms = {
+                    "chest_pain", "chest_discomfort", "tight_chest", 
+                    "chest_pressure", "crushing_chest_pain"
+                }
+                if not (set(normalized_symptoms) & chest_pain_symptoms):
+                    # User didn't enter chest pain - don't trigger chest pain alert
+                    # This prevents false alarms from conditions like acute_bronchitis
+                    # when user only enters "cough" or "fatigue"
+                    return None
+            
             return EmergencyAlert(
                 rule_name=rule.rule_name,
                 urgency=rule.urgency.value,  # Use enum value directly (lowercase)

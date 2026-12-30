@@ -504,7 +504,12 @@ export default function Home() {
 
   const totalChecks = history.length;
   const totalSymptoms = history.reduce((acc, check) => acc + check.reported_symptoms.length, 0);
-  const emergencyAlerts = history.filter(check => check.is_emergency).length;
+  // Count emergency alerts more robustly - check both is_emergency and triage_level
+  const emergencyAlerts = history.filter(check => {
+    return check.is_emergency === true || 
+           check.triage_level === 4 
+;
+  }).length;
   const lastCheckDate = history.length > 0 
     ? new Date(history[history.length - 1].created_at).toLocaleDateString('en-PK', { 
         month: 'short', 
@@ -917,20 +922,26 @@ export default function Home() {
             {/* Results Section */}
             {checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
-                {/* Back Button - Check New Symptoms */}
-                <button
-                  onClick={() => {
-                    setCheckResult(null);
-                    setSymptoms([]);
-                    setCheckError('');
-                  }}
-                  className="mb-5 inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 hover:border-teal-300 rounded-xl transition-all shadow-sm hover:shadow-md"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
-                  {isUrdu ? 'نئی علامات چیک کریں' : 'Check New Symptoms'}
-                </button>
+                {/* Back Button - Check New Symptoms - Prominent at Top */}
+                <div className="mb-6 pb-4 border-b-2 border-slate-100">
+                  <button
+                    onClick={() => {
+                      setCheckResult(null);
+                      setSymptoms([]);
+                      setCheckError('');
+                      setSymptomInput('');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-[15px] font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 rounded-xl transition-all shadow-md hover:shadow-lg"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    {isUrdu ? 'نئی علامات چیک کریں' : '← Check New Symptoms'}
+                  </button>
+                  <p className="text-[12px] text-slate-500 mt-2">
+                    {isUrdu ? 'ایک اور جانچ شروع کریں' : 'Start a new symptom check'}
+                  </p>
+                </div>
 
                 {/* Show Selected Symptoms at Top of Results */}
                 <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border-2 border-[#0D9488]">
