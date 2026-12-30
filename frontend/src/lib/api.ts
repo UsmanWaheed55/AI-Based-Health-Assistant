@@ -188,6 +188,57 @@ export const api = {
       headers: getAuthHeaders(),
     });
   },
+
+  // Admin endpoints
+  async getAdminDashboard(): Promise<AdminDashboardResponse> {
+    return fetchAPI<AdminDashboardResponse>('/admin/dashboard', {
+      headers: getAuthHeaders(),
+    });
+  },
+
+  async getAllUsers(skip: number = 0, limit: number = 100): Promise<UserStatsSchema[]> {
+    return fetchAPI<UserStatsSchema[]>(`/admin/users?skip=${skip}&limit=${limit}`, {
+      headers: getAuthHeaders(),
+    });
+  },
 };
 
 export { ApiError };
+
+// Admin types
+export interface UserStatsSchema {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  is_verified: boolean;
+  created_at: string;
+  total_checks: number;
+}
+
+export interface RecentCheckSchema {
+  id: string;
+  user_email: string;
+  user_name: string;
+  reported_symptoms: string[];
+  top_condition: string | null;
+  confidence_score: number | null;
+  is_emergency: boolean;
+  created_at: string;
+}
+
+export interface DashboardStatsSchema {
+  total_users: number;
+  total_checks: number;
+  total_emergency_alerts: number;
+  checks_last_24h: number;
+  new_users_last_7d: number;
+  active_users_last_30d: number;
+}
+
+export interface AdminDashboardResponse {
+  stats: DashboardStatsSchema;
+  recent_users: UserStatsSchema[];
+  recent_checks: RecentCheckSchema[];
+}

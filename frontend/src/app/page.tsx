@@ -588,6 +588,17 @@ export default function Home() {
               {/* Vertical Divider */}
               <div className="hidden sm:block h-6 w-px bg-slate-200"></div>
 
+              {/* Admin Dashboard Link (if admin) */}
+              {user?.role === 'admin' && (
+                <a
+                  href="/admin"
+                  className="hidden sm:flex items-center gap-2 px-3 py-2 text-[14px] font-medium text-purple-700 hover:bg-purple-50 rounded-lg transition-all border border-purple-200"
+                >
+                  <span>🛡️</span>
+                  <span>Admin</span>
+                </a>
+              )}
+
               {/* User Avatar */}
               <div className="flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white text-[11px] sm:text-[13px] font-bold flex-shrink-0">
                 {getUserInitials()}
