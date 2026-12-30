@@ -562,96 +562,109 @@ export default function Home() {
 
   return (
     <div dir={isUrdu ? 'rtl' : 'ltr'} className="dashboard-background min-h-screen">
-      {/* Premium Top Navigation Bar */}
+      {/* Premium Top Navigation Bar - Mobile Responsive */}
       <nav className="bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] sticky top-0 z-50 shadow-sm">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6">
+          <div className="flex justify-between items-center h-14 sm:h-16 gap-2">
             {/* Logo & Brand */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-[#0D9488] to-[#14B8A6]">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+              <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#0D9488] to-[#14B8A6]">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </div>
-              <span className="text-[18px] font-bold text-[#0D9488]">MediNova AI</span>
+              <span className="text-[16px] sm:text-[18px] font-bold text-[#0D9488] whitespace-nowrap">MediNova</span>
             </div>
 
-            {/* Navigation & User */}
-            <div className="flex items-center gap-3">
+            {/* Navigation & User - Responsive */}
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              {/* Main Navigation - Hidden on small mobile, show icons */}
               <button
                 onClick={() => {
                   setShowHistory(false);
                   setCheckResult(null);
                 }}
-                className={`px-4 py-2 text-[14px] font-semibold rounded-lg transition-all ${
+                className={`hidden xs:flex px-2 sm:px-4 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-semibold rounded-lg transition-all ${
                   !showHistory
                     ? 'text-[#0D9488] bg-[#F0FDFA]'
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
                 }`}
               >
-                {t.checkSymptoms}
+                <span className="hidden sm:inline">{t.checkSymptoms}</span>
+                <span className="sm:hidden">Check</span>
               </button>
               <button
                 onClick={loadHistory}
                 disabled={historyLoading}
-                className={`px-4 py-2 text-[14px] font-semibold rounded-lg transition-all ${
+                className={`hidden xs:flex px-2 sm:px-4 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-semibold rounded-lg transition-all ${
                   showHistory
                     ? 'text-[#0D9488] bg-[#F0FDFA]'
                     : 'text-[#475569] hover:bg-[#F1F5F9]'
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                {historyLoading ? 'Loading...' : t.history}
+                {historyLoading ? '...' : t.history}
               </button>
 
               {/* Vertical Divider */}
-              <div className="h-6 w-px bg-slate-200"></div>
+              <div className="hidden sm:block h-6 w-px bg-slate-200"></div>
 
-              {/* City Selector */}
+              {/* City Selector - Compact on mobile */}
               <div className="relative">
                 <select
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
-                  className="pl-3 pr-8 py-1.5 text-[13px] font-medium text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all cursor-pointer appearance-none"
+                  className="pl-2 sm:pl-3 pr-6 sm:pr-8 py-1 sm:py-1.5 text-[11px] sm:text-[13px] font-medium text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10 transition-all cursor-pointer appearance-none"
                   title={t.selectCity}
                 >
                   {PAKISTAN_CITIES.map((city) => (
                     <option key={city.name} value={city.name}>
-                      📍 {city.name}
+                      {city.name}
                     </option>
                   ))}
                 </select>
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#94A3B8]">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="absolute right-1.5 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#94A3B8]">
+                  <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
               </div>
 
-              {/* Language Toggle */}
+              {/* Language Toggle - Compact on mobile */}
               <button
                 onClick={() => setLanguage(language === 'en' ? 'ur' : 'en')}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] hover:bg-[#F0FDFA] transition-all"
+                className="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-[13px] font-semibold text-[#475569] bg-white border border-[#E2E8F0] rounded-lg hover:border-[#0D9488] hover:bg-[#F0FDFA] transition-all"
                 title={t.language}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                 </svg>
-                <span>{language === 'en' ? 'EN' : 'اردو'}</span>
+                <span className="hidden sm:inline">{language === 'en' ? 'EN' : 'اردو'}</span>
               </button>
 
               {/* Vertical Divider */}
-              <div className="h-6 w-px bg-slate-200"></div>
+              <div className="hidden sm:block h-6 w-px bg-slate-200"></div>
 
               {/* User Avatar */}
-              <div className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white text-[13px] font-bold">
+              <div className="flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white text-[11px] sm:text-[13px] font-bold flex-shrink-0">
                 {getUserInitials()}
               </div>
 
               <button
                 onClick={logout}
-                className="px-3 py-2 text-[14px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all"
+                className="hidden sm:flex px-3 py-2 text-[14px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all"
               >
                 {t.logout}
+              </button>
+              
+              {/* Mobile logout icon */}
+              <button
+                onClick={logout}
+                className="sm:hidden p-1.5 text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-all"
+                title="Logout"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
               </button>
             </div>
           </div>
@@ -661,44 +674,185 @@ export default function Home() {
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6">
         {!showHistory ? (
           <>
-            {/* Welcome Hero Banner */}
-            <div className="bg-gradient-to-r from-[#F0FDFA] to-[#E6FFFA] rounded-2xl p-6 mb-6 border border-[#CCFBF1] shadow-sm">
-              <div className="flex items-center justify-between gap-6">
+            {/* Welcome Hero Banner - Compact */}
+            <div className="bg-gradient-to-r from-[#F0FDFA] to-[#E6FFFA] rounded-2xl p-4 sm:p-6 mb-5 border border-[#CCFBF1] shadow-sm">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex-1">
-                  <p className="text-[13px] font-medium text-[#0D9488] mb-1">{getGreeting()}</p>
-                  <h1 className="text-[28px] font-bold text-[#0F172A] mb-2">{t.welcomeBack}</h1>
-                  <p className="text-[15px] text-[#475569]">Your health starts with understanding your symptoms.</p>
+                  <p className="text-[12px] sm:text-[13px] font-medium text-[#0D9488] mb-0.5 sm:mb-1">{getGreeting()}</p>
+                  <h1 className="text-[20px] sm:text-[28px] font-bold text-[#0F172A] mb-1 sm:mb-2">{t.welcomeBack}</h1>
+                  <p className="text-[13px] sm:text-[15px] text-[#475569]">Your health starts with understanding your symptoms.</p>
                 </div>
                 {/* Enhanced Healthcare Illustration */}
-                <svg className="hidden md:block w-28 h-28 flex-shrink-0" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Background circles */}
+                <svg className="hidden md:block w-24 lg:w-28 h-24 lg:h-28 flex-shrink-0" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="56" cy="56" r="48" fill="#FFFFFF" opacity="0.6"/>
                   <circle cx="56" cy="56" r="38" fill="#0D9488" opacity="0.08"/>
-                  
-                  {/* Heart monitor card */}
                   <rect x="28" y="40" width="56" height="36" rx="6" fill="white" stroke="#0D9488" strokeWidth="2"/>
-                  
-                  {/* Heart pulse line */}
                   <path d="M 32 58 L 42 58 L 46 48 L 50 68 L 54 52 L 58 58 L 80 58" stroke="#14B8A6" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-                  
-                  {/* Heart icon */}
                   <path d="M 56 65 C 56 65 48 59 48 54 C 48 51 50 49 52 49 C 54 49 56 51 56 51 C 56 51 58 49 60 49 C 62 49 64 51 64 54 C 64 59 56 65 56 65 Z" fill="#0D9488"/>
-                  
-                  {/* Floating shield badge */}
                   <circle cx="74" cy="34" r="8" fill="#10B981" opacity="0.9"/>
                   <path d="M 74 30 L 74 34 L 76 36" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                  
-                  {/* Floating medical cross */}
                   <circle cx="38" cy="34" r="6" fill="#14B8A6" opacity="0.9"/>
                   <path d="M 38 32 L 38 36 M 36 34 L 40 34" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
                 </svg>
               </div>
             </div>
 
-            {/* Pakistan Seasonal Health Alerts */}
-            <div className="mb-6">
-              <SeasonalAlerts language={language} />
+            {/* MOVED TO TOP: Enhanced Symptom Checker Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 sm:p-6 mb-5">
+              <div className="flex items-center gap-2 mb-4 sm:mb-5">
+                <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <h2 className="text-[18px] sm:text-[20px] font-bold text-[#0F172A]">{t.checkSymptoms}</h2>
+              </div>
+
+              {/* Improved Search Box - Wider, Taller, Better Spacing */}
+              <div className="flex flex-col sm:flex-row gap-2 mb-3">
+                <div className="relative flex-1">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    value={symptomInput}
+                    onChange={(e) => setSymptomInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSymptom())}
+                    placeholder={t.enterSymptoms}
+                    className="w-full pl-12 pr-16 py-4 text-[15px] border-2 border-[#E2E8F0] rounded-xl focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/10 transition-all placeholder:text-slate-400"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    <VoiceInput
+                      onTranscript={(text) => setSymptomInput(text)}
+                      language={language}
+                    />
+                  </div>
+                </div>
+                <button
+                  onClick={addSymptom}
+                  className="px-6 sm:px-8 py-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-[15px] font-semibold rounded-xl transition-all shadow-sm whitespace-nowrap"
+                >
+                  {t.addSymptom}
+                </button>
+              </div>
+
+              {/* Quick-Select Symptom Chips */}
+              <div className="mb-4">
+                <p className="text-[12px] font-medium text-slate-600 mb-2">{t.quickAdd}</p>
+                <div className="flex flex-wrap gap-2">
+                  {quickSymptoms.map((symptom) => (
+                    <button
+                      key={symptom}
+                      onClick={() => addQuickSymptom(symptom)}
+                      disabled={symptoms.includes(symptom)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
+                        symptoms.includes(symptom)
+                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 cursor-pointer'
+                      }`}
+                    >
+                      <span className="text-[16px] leading-none">+</span>
+                      {isUrdu ? quickSymptomTranslations[symptom] : symptom}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {symptoms.length > 0 && (
+                <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border border-[#CCFBF1]">
+                  <p className="text-[13px] font-semibold text-[#0F172A] mb-3">Your Symptoms ({symptoms.length}):</p>
+                  <div className="flex flex-wrap gap-2">
+                    {symptoms.map((symptom, index) => (
+                      <span
+                        key={symptom}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all hover:scale-105 ${
+                          index % 4 === 0 ? 'bg-teal-50 text-teal-700 border border-teal-200' :
+                          index % 4 === 1 ? 'bg-sky-50 text-sky-700 border border-sky-200' :
+                          index % 4 === 2 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                          'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
+                      >
+                        {symptom}
+                        <button
+                          onClick={() => removeSymptom(symptom)}
+                          className="hover:scale-110 transition-transform"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {checkError && (
+                <div className="mb-4 text-sm text-[#DC2626] bg-[#FEF2F2] px-4 py-3 rounded-xl border border-[#FEE2E2]">
+                  {checkError}
+                </div>
+              )}
+
+              {/* Improved Analyze Button */}
+              {symptoms.length === 0 ? (
+                <div>
+                  <button
+                    disabled
+                    className="w-full bg-slate-200 text-slate-500 py-4 px-4 rounded-xl font-bold text-[15px] cursor-not-allowed"
+                  >
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                      </svg>
+                      {t.checkNow}
+                    </span>
+                  </button>
+                  <p className="text-[12px] text-slate-500 text-center mt-2">{t.addOneSymptom}</p>
+                </div>
+              ) : (
+                <button
+                  onClick={handleSymptomCheck}
+                  disabled={checkLoading}
+                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:from-gray-300 disabled:to-gray-400 text-white py-4 px-4 rounded-xl font-bold text-[15px] transition-all shadow-md hover:shadow-lg disabled:cursor-not-allowed disabled:shadow-none"
+                >
+                  {checkLoading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="inline-block h-5 w-5 animate-spin rounded-full border-3 border-solid border-current border-r-transparent"></div>
+                      Analyzing Symptoms...
+                    </span>
+                  ) : (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      {t.checkNow}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
+
+            {/* Interactive Body Map */}
+            {!checkResult && (
+              <div className="mb-5">
+                <BodyMap
+                  onSymptomSelect={(symptom) => {
+                    if (!symptoms.includes(symptom)) {
+                      setSymptoms([...symptoms, symptom]);
+                    }
+                  }}
+                  language={language}
+                />
+              </div>
+            )}
+
+            {/* Pakistan Seasonal Health Alerts - MOVED AFTER SYMPTOM CHECKER */}
+            {!checkResult && (
+              <div className="mb-5">
+                <SeasonalAlerts language={language} />
+              </div>
+            )}
 
             {/* 4 Quick Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -936,6 +1090,26 @@ export default function Home() {
             {/* Results Section */}
             {checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
+                {/* Show Selected Symptoms at Top of Results */}
+                <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border-2 border-[#0D9488]">
+                  <div className="flex items-center gap-2 mb-3">
+                    <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <p className="text-[14px] font-bold text-[#0D9488]">Your Reported Symptoms ({checkResult.reported_symptoms.length}):</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {checkResult.reported_symptoms.map((symptom, index) => (
+                      <span
+                        key={`reported-${symptom}-${index}`}
+                        className="inline-flex items-center px-3 py-1.5 rounded-lg text-[13px] font-medium bg-white text-[#0D9488] border-2 border-[#0D9488]"
+                      >
+                        {symptom}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
                 <h2 className="text-[20px] font-bold text-[#0F172A] mb-5">{t.analysisResults}</h2>
 
                 {/* Triage Level Banner */}
