@@ -85,7 +85,6 @@ export const translations = {
     symptoms: 'Symptoms',
     topResult: 'Top Result',
     symptomCheckHistory: 'Symptom Check History',
-    back: 'Back',
   },
   
   ur: {
@@ -173,7 +172,6 @@ export const translations = {
     symptoms: 'علامات',
     topResult: 'ٹاپ نتیجہ',
     symptomCheckHistory: 'علامات کی جانچ کی تاریخ',
-    back: 'واپس',
   },
 };
 
