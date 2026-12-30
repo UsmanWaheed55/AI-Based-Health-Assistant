@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { api, SymptomCheckResponse, ApiError } from '@/lib/api';
+import { translations, specialistTranslations, quickSymptomTranslations, severityTranslations } from '@/lib/translations';
 import BodyMap from '@/components/BodyMap';
 import VoiceInput from '@/components/VoiceInput';
 import HospitalFinder from '@/components/HospitalFinder';
@@ -29,92 +30,7 @@ const PAKISTAN_CITIES = [
   { name: 'Sargodha', has1122: true, province: 'Punjab' },
 ];
 
-// Urdu translations for core UI
-const translations = {
-  en: {
-    welcomeBack: 'Welcome back!',
-    checkSymptoms: 'Check Symptoms',
-    history: 'History',
-    logout: 'Logout',
-    totalChecks: 'Total Checks',
-    symptomsLogged: 'Symptoms Logged',
-    emergencyAlerts: 'Emergency Alerts',
-    lastCheck: 'Last Check',
-    enterSymptoms: 'Enter your symptoms',
-    addSymptom: 'Add Symptom',
-    checkNow: 'Check Now',
-    analysisResults: 'Analysis Results',
-    possibleConditions: 'Possible Conditions',
-    recommendations: 'Treatment & Care Recommendations',
-    medicalDisclaimer: 'Medical Disclaimer',
-    emergencyCall: 'In a medical emergency, call',
-    selectCity: 'Select Your City',
-    language: 'Language',
-    recommendedSpecialist: 'Recommended Specialist',
-    triageLevel: 'Triage Level',
-    selfCareGuidance: 'Self-Care Guidance',
-    routineDoctor: 'Routine Doctor Consultation',
-    urgentCare: 'Urgent Medical Attention',
-    emergency: 'Medical Emergency',
-    noneYet: 'None yet',
-    quickAdd: 'Quick add:',
-    addOneSymptom: 'Add at least 1 symptom above to run AI analysis.',
-  },
-  ur: {
-    welcomeBack: '!خوش آمدید',
-    checkSymptoms: 'علامات جانچیں',
-    history: 'تاریخ',
-    logout: 'لاگ آؤٹ',
-    totalChecks: 'کل جانچیں',
-    symptomsLogged: 'علامات ریکارڈ',
-    emergencyAlerts: 'ایمرجنسی الرٹ',
-    lastCheck: 'آخری جانچ',
-    enterSymptoms: 'اپنی علامات درج کریں',
-    addSymptom: 'علامت شامل کریں',
-    checkNow: 'ابھی جانچیں',
-    analysisResults: 'تجزیہ کے نتائج',
-    possibleConditions: 'ممکنہ بیماریاں',
-    recommendations: 'علاج اور نگہداشت کی سفارشات',
-    medicalDisclaimer: 'طبی اعلامیہ',
-    emergencyCall: 'طبی ایمرجنسی میں کال کریں',
-    selectCity: 'اپنا شہر منتخب کریں',
-    language: 'زبان',
-    recommendedSpecialist: 'تجویز کردہ ماہر',
-    triageLevel: 'ٹرائیج لیول',
-    selfCareGuidance: 'خود کی دیکھ بھال',
-    routineDoctor: 'معمول کا ڈاکٹر مشاورت',
-    urgentCare: 'فوری طبی توجہ',
-    emergency: 'طبی ایمرجنسی',
-    noneYet: 'ابھی تک نہیں',
-    quickAdd: 'فوری شامل کریں:',
-    addOneSymptom: 'AI تجزیہ شروع کرنے کے لیے اوپر کم از کم 1 علامت شامل کریں۔',
-  },
-};
 
-// Specialist translations
-const specialistTranslations: Record<string, string> = {
-  'Cardiologist': 'ماہر قلب',
-  'Pulmonologist': 'ماہر پھیپھڑے',
-  'Gastroenterologist': 'ماہر معدہ',
-  'Neurologist': 'ماہر اعصاب',
-  'Dermatologist': 'ماہر جلد',
-  'ENT Specialist': 'کان، ناک، گلے کا ماہر',
-  'Orthopedic Specialist': 'ماہر ہڈیاں',
-  'Endocrinologist': 'ماہر غدود',
-  'Nephrologist': 'ماہر گردہ',
-  'Ophthalmologist': 'ماہر آنکھ',
-  'General Physician': 'عام ڈاکٹر',
-};
-
-// Quick symptom translations (English -> Urdu display, but always pass English to backend)
-const quickSymptomTranslations: Record<string, string> = {
-  'Fever': 'بخار',
-  'Headache': 'سر درد',
-  'Cough': 'کھانسی',
-  'Fatigue': 'تھکاوٹ',
-  'Chest Pain': 'سینے میں درد',
-  'Shortness of Breath': 'سانس لینے میں دشواری',
-};
 
 export default function Home() {
   const { user, loading, sessionExpired, login, register, logout, clearSessionExpiredMessage } = useAuth();
@@ -126,11 +42,39 @@ export default function Home() {
   const [authLoading, setAuthLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Pakistan defaults
-  const [selectedCity, setSelectedCity] = useState('Islamabad');
-  const [language, setLanguage] = useState<'en' | 'ur'>('en');
+  // Pakistan defaults with persistence
+  const [selectedCity, setSelectedCity] = useState<string>(() => {
+    // Load from localStorage or default to Islamabad
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('selectedCity') || 'Islamabad';
+    }
+    return 'Islamabad';
+  });
+  
+  const [language, setLanguage] = useState<'en' | 'ur'>(() => {
+    // Load from localStorage or default to English
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('language');
+      return (saved === 'ur' || saved === 'en') ? saved : 'en';
+    }
+    return 'en';
+  });
+  
   const t = translations[language];
   const isUrdu = language === 'ur';
+  
+  // Persist city and language selection to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('selectedCity', selectedCity);
+    }
+  }, [selectedCity]);
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('language', language);
+    }
+  }, [language]);
   
   // Get emergency number based on city
   const getEmergencyNumber = () => {
@@ -1082,8 +1026,8 @@ export default function Home() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14a7 7 0 01-14 0M12 14v7m6-14h2a2 2 0 012 2v1a2 2 0 01-2 2h-2m0 0a3 3 0 01-6 0m6 0a3 3 0 00-6 0m6 0H6" />
                   </svg>
                 </div>
-                <h3 className="text-[17px] font-bold text-slate-900 mb-1.5">Start by entering your symptoms</h3>
-                <p className="text-[13px] text-slate-600 max-w-sm mx-auto">Our AI will analyze possible conditions and check for urgent warning signs.</p>
+                <h3 className="text-[17px] font-bold text-slate-900 mb-1.5">{t.startByEntering}</h3>
+                <p className="text-[13px] text-slate-600 max-w-sm mx-auto">{t.aiWillAnalyze}</p>
               </div>
             )}
 
@@ -1096,7 +1040,7 @@ export default function Home() {
                     <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
-                    <p className="text-[14px] font-bold text-[#0D9488]">Your Reported Symptoms ({checkResult.reported_symptoms.length}):</p>
+                    <p className="text-[14px] font-bold text-[#0D9488]">{t.yourReportedSymptoms} ({checkResult.reported_symptoms.length}):</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {checkResult.reported_symptoms.map((symptom, index) => (
@@ -1183,7 +1127,7 @@ export default function Home() {
                       </div>
                       <div className="flex-1">
                         <h3 className="text-[18px] font-bold text-[#991B1B] mb-2">
-                          🚨 EMERGENCY ALERT
+                          🚨 {t.emergencyAlert.toUpperCase()}
                         </h3>
                         <p className="text-[15px] font-semibold text-[#7F1D1D] mb-3">
                           {checkResult.emergency_alert.rule_name}
@@ -1367,11 +1311,11 @@ export default function Home() {
                         </span>
                         {check.is_emergency ? (
                           <span className="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                            Emergency
+                            {t.emergency.replace(' - Call Now', '')}
                           </span>
                         ) : (
                           <span className="bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                            Completed
+                            {t.completed}
                           </span>
                         )}
                       </div>
@@ -1400,10 +1344,10 @@ export default function Home() {
             <div className="mt-8 pt-6 border-t border-slate-200">
               <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
                 {[
-                  { icon: '⚡', text: 'AI Powered' },
-                  { icon: '🔒', text: 'Privacy Protected' },
-                  { icon: '🛡️', text: 'Medical Safety First' },
-                  { icon: '🚨', text: 'Instant Emergency Alerts' }
+                  { icon: '⚡', text: isUrdu ? 'AI سے چلنے والا' : 'AI Powered' },
+                  { icon: '🔒', text: t.privacyProtected },
+                  { icon: '🛡️', text: t.medicalSafetyFirst },
+                  { icon: '🚨', text: t.instantEmergencyAlerts }
                 ].map((item) => (
                   <div key={item.text} className="flex items-center gap-2">
                     <span className="text-[16px]">{item.icon}</span>
@@ -1412,7 +1356,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="text-[12px] text-slate-500 text-center max-w-2xl mx-auto leading-relaxed">
-                <span className="font-semibold text-slate-700">{t.medicalDisclaimer}:</span> For informational purposes only. {t.emergencyCall} <span className="font-bold text-[#DC2626]">{getEmergencyNumber()}</span> immediately.
+                <span className="font-semibold text-slate-700">{t.medicalDisclaimer}:</span> {t.disclaimerText} {t.emergencyCall} <span className="font-bold text-[#DC2626]">{getEmergencyNumber()}</span>.
               </p>
             </div>
           </>
@@ -1420,7 +1364,7 @@ export default function Home() {
           /* History Section */
           <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-6">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-[18px] font-semibold text-[#0F172A]">Symptom Check History</h2>
+              <h2 className="text-[18px] font-semibold text-[#0F172A]">{t.symptomCheckHistory}</h2>
               <button
                 onClick={() => {
                   setShowHistory(false);
@@ -1428,7 +1372,7 @@ export default function Home() {
                 }}
                 className="px-3 py-1.5 text-[13px] font-medium text-[#475569] hover:bg-[#F1F5F9] rounded-lg transition-all"
               >
-                ← Back
+                {isUrdu ? `${t.back} ←` : `← ${t.back}`}
               </button>
             </div>
 
@@ -1478,18 +1422,18 @@ export default function Home() {
 
                       {check.is_emergency ? (
                         <span className="flex-shrink-0 bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                          Emergency
+                          {t.emergency.replace(' - Call Now', '')}
                         </span>
                       ) : (
                         <span className="flex-shrink-0 bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                          Completed
+                          {t.completed}
                         </span>
                       )}
                     </div>
                     
                     <div className="bg-slate-50 rounded-lg p-3 mb-2">
                       <p className="text-[12px] font-semibold text-slate-700 mb-2">
-                        Symptoms:
+                        {t.symptoms}:
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {check.reported_symptoms.map((symptom) => (
@@ -1506,7 +1450,7 @@ export default function Home() {
                     {check.possible_conditions && check.possible_conditions.length > 0 && (
                       <div className="pt-2 border-t border-slate-100">
                         <p className="text-[12px] font-semibold text-slate-600 mb-1">
-                          Top Result:
+                          {t.topResult}:
                         </p>
                         <p className="text-[13px] text-slate-900 font-semibold">
                           {check.possible_conditions[0].condition_name}
