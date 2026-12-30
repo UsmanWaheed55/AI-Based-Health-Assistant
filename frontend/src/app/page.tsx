@@ -917,6 +917,21 @@ export default function Home() {
             {/* Results Section */}
             {checkResult && (
               <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 fade-in">
+                {/* Back Button - Check New Symptoms */}
+                <button
+                  onClick={() => {
+                    setCheckResult(null);
+                    setSymptoms([]);
+                    setCheckError('');
+                  }}
+                  className="mb-5 inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 hover:border-teal-300 rounded-xl transition-all shadow-sm hover:shadow-md"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  {isUrdu ? 'نئی علامات چیک کریں' : 'Check New Symptoms'}
+                </button>
+
                 {/* Show Selected Symptoms at Top of Results */}
                 <div className="mb-5 p-4 bg-gradient-to-r from-[#F0FDFA] to-[#EFF6FF] rounded-xl border-2 border-[#0D9488]">
                   <div className="flex items-center gap-2 mb-3">

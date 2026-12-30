@@ -149,16 +149,17 @@ class SymptomAnalysisService:
         top_condition = ranked_conditions[0]
         severity = top_condition.severity.lower()
 
-        # LEVEL 4: Critical severity
+        # LEVEL 4: Critical severity only
         if severity == "critical":
             return (4, TRIAGE_LEVELS[4])
 
-        # LEVEL 3: High severity or moderate with high confidence
-        if severity == "high" or (severity == "moderate" and top_condition.confidence_score >= 0.7):
+        # LEVEL 3: High severity with very high confidence (>=0.75)
+        # More conservative to avoid over-triaging single symptoms
+        if severity == "high" and top_condition.confidence_score >= 0.75:
             return (3, TRIAGE_LEVELS[3])
 
-        # LEVEL 2: Moderate severity or low severity with high confidence
-        if severity == "moderate" or (severity == "low" and top_condition.confidence_score >= 0.7):
+        # LEVEL 2: Moderate/high severity or low severity with very high confidence
+        if severity in ("moderate", "high") or (severity == "low" and top_condition.confidence_score >= 0.8):
             return (2, TRIAGE_LEVELS[2])
 
         # LEVEL 1: Low severity, low confidence - self-care
@@ -184,6 +185,18 @@ class SymptomAnalysisService:
 
         # Default to General Physician
         return "General Physician"
+    
+    def _format_condition_name(self, name: str) -> str:
+        """Format condition name from snake_case to Title Case.
+        
+        Args:
+            name: Condition name (e.g., 'tension_headache', 'common_cold')
+            
+        Returns:
+            Formatted name (e.g., 'Tension Headache', 'Common Cold')
+        """
+        # Replace underscores with spaces and capitalize each word
+        return name.replace('_', ' ').title()
 
     async def analyze_symptoms(
         self,
@@ -279,7 +292,7 @@ class SymptomAnalysisService:
                 ml_predictions = [
                     ConditionMatch(
                         condition_id=UUID("00000000-0000-0000-0000-000000000000"),
-                        condition_name=result.condition_name,
+                        condition_name=self._format_condition_name(result.condition_name),
                         common_name=None,
                         confidence_score=round(result.score, 2),
                         severity="unknown",
@@ -494,8 +507,9 @@ class SymptomAnalysisService:
             return None
 
         # STRICT FILTERING: Only trigger emergency for conditions where user has
-        # a significant proportion of the condition's symptoms (at least 50% match)
-        # This prevents false alarms from partial/unrelated matches
+        # a significant proportion of the condition's symptoms (at least 60% match)
+        # AND at least one primary symptom must be matched
+        # This prevents false alarms from partial/unrelated matches like single cough or fatigue
         qualified_condition_ids = []
         for condition, condition_symptoms in condition_matches:
             matched_cs = [cs for cs in condition_symptoms if cs.symptom_id in symptom_ids]
@@ -505,14 +519,22 @@ class SymptomAnalysisService:
             # Calculate match ratio
             match_ratio = len(matched_cs) / len(condition_symptoms)
             
-            # Only qualify if at least 50% of condition symptoms are matched
-            # AND at least one primary symptom is matched (if condition has primary symptoms)
+            # Check for primary symptom match (required for emergency qualification)
             primary_symptoms = [cs for cs in condition_symptoms if cs.is_primary]
             primary_matched = any(cs.symptom_id in symptom_ids for cs in primary_symptoms)
             
-            # Require either: 50%+ match ratio, OR a primary symptom match with 30%+ ratio
-            if match_ratio >= 0.5 or (primary_matched and match_ratio >= 0.3):
-                qualified_condition_ids.append(condition.id)
+            # STRICTER RULES to prevent false positives:
+            # 1. If condition has primary symptoms, at least one MUST be matched
+            # 2. Require 60%+ match ratio for conditions without primary symptoms
+            # 3. Require 40%+ match ratio if primary symptom is matched
+            if primary_symptoms:
+                # Condition has primary symptoms - require at least one primary match + 40% ratio
+                if primary_matched and match_ratio >= 0.4:
+                    qualified_condition_ids.append(condition.id)
+            else:
+                # Condition has no primary symptoms - require 60% match ratio
+                if match_ratio >= 0.6:
+                    qualified_condition_ids.append(condition.id)
 
         if not qualified_condition_ids:
             return None
@@ -607,7 +629,7 @@ class SymptomAnalysisService:
             ranked.append(
                 ConditionMatch(
                     condition_id=condition.id,
-                    condition_name=condition.name,
+                    condition_name=self._format_condition_name(condition.name),
                     common_name=condition.common_name,
                     confidence_score=round(confidence, 2),
                     severity=condition.severity.value,
