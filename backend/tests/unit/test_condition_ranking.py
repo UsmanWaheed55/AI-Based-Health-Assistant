@@ -69,7 +69,7 @@ class TestConditionRanking:
 
         assert len(ranked) == 2
         assert ranked[0].confidence_score >= ranked[1].confidence_score
-        assert ranked[0].condition_name == "common_cold"
+        assert ranked[0].condition_name == "Common Cold"
 
     def test_primary_symptom_bonus(self):
         """Test that primary symptoms increase confidence."""
