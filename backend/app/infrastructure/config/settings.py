@@ -1,6 +1,7 @@
 """Centralized application settings."""
 
 import os
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -55,40 +56,45 @@ class Settings(BaseSettings):
     def __init__(self, **kwargs):
         """Initialize settings and handle DATABASE_URL conversion."""
         super().__init__(**kwargs)
-        
+
         # Check for DATABASE_URL environment variable (Vercel/Neon convention)
         env_database_url = os.getenv("DATABASE_URL")
         if env_database_url:
             # Replace postgres:// with postgresql:// for SQLAlchemy compatibility
             if env_database_url.startswith("postgres://"):
                 env_database_url = env_database_url.replace("postgres://", "postgresql://", 1)
-            
+
             # Use asyncpg driver for PostgreSQL
             if env_database_url.startswith("postgresql://") and "+asyncpg" not in env_database_url:
-                env_database_url = env_database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
-            
+                env_database_url = env_database_url.replace(
+                    "postgresql://", "postgresql+asyncpg://", 1
+                )
+
             # Strip unsupported asyncpg query parameters (sslmode, channel_binding)
             # These are psycopg2 parameters that asyncpg doesn't support
             if "?" in env_database_url:
-                from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+                from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
+
                 parsed = urlparse(env_database_url)
                 query_params = parse_qs(parsed.query)
-                
+
                 # Remove unsupported parameters
-                query_params.pop('sslmode', None)
-                query_params.pop('channel_binding', None)
-                
+                query_params.pop("sslmode", None)
+                query_params.pop("channel_binding", None)
+
                 # Rebuild URL with cleaned query string
                 new_query = urlencode(query_params, doseq=True)
-                env_database_url = urlunparse((
-                    parsed.scheme,
-                    parsed.netloc,
-                    parsed.path,
-                    parsed.params,
-                    new_query,
-                    parsed.fragment
-                ))
-            
+                env_database_url = urlunparse(
+                    (
+                        parsed.scheme,
+                        parsed.netloc,
+                        parsed.path,
+                        parsed.params,
+                        new_query,
+                        parsed.fragment,
+                    )
+                )
+
             self.database_url = env_database_url
 
     @property
@@ -105,7 +111,7 @@ class Settings(BaseSettings):
     def is_development(self) -> bool:
         """Check if running in development."""
         return self.app_env == "development"
-    
+
     @property
     def is_sqlite(self) -> bool:
         """Check if using SQLite database."""

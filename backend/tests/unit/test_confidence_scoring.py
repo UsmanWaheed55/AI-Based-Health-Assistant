@@ -1,16 +1,11 @@
 """Unit tests for confidence score differentiation."""
 
-import pytest
 from app.application.services.symptom_analysis_service import SymptomAnalysisService
-from app.infrastructure.database.models.condition import Condition
-from app.infrastructure.database.models.condition_symptom import ConditionSymptom
-from app.infrastructure.database.models.symptom import Symptom
-from app.infrastructure.database.models.enums import Severity
 
 
 def test_confidence_scores_should_be_differentiated():
     """Test that multiple conditions with similar symptoms get different confidence scores."""
-    
+
     # Mock data setup
     class MockSymptom:
         def __init__(self, symptom_id: str, name: str):
@@ -18,7 +13,9 @@ def test_confidence_scores_should_be_differentiated():
             self.name = name
 
     class MockConditionSymptom:
-        def __init__(self, symptom_id: str, symptom_name: str, weight: float = 1.0, is_primary: bool = False):
+        def __init__(
+            self, symptom_id: str, symptom_name: str, weight: float = 1.0, is_primary: bool = False
+        ):
             self.symptom_id = symptom_id
             self.symptom = MockSymptom(symptom_id, symptom_name)
             self.weight = weight
@@ -29,7 +26,7 @@ def test_confidence_scores_should_be_differentiated():
             self.id = condition_id
             self.name = name
             self.common_name = common_name
-            self.severity = type('obj', (object,), {'value': severity})()
+            self.severity = type("obj", (object,), {"value": severity})()
 
     # Create matched symptoms
     matched_symptoms = [
@@ -81,26 +78,36 @@ def test_confidence_scores_should_be_differentiated():
 
     # Assertions
     assert len(ranked) == 3, "Should return 3 ranked conditions"
-    
+
     # Verify scores are differentiated (not all the same)
     scores = [c.confidence_score for c in ranked]
-    assert len(set(scores)) == 3, f"All three conditions should have different scores, got: {scores}"
-    
+    assert (
+        len(set(scores)) == 3
+    ), f"All three conditions should have different scores, got: {scores}"
+
     # Verify scores are in descending order
-    assert scores[0] > scores[1], f"First condition should have higher score than second: {scores[0]} vs {scores[1]}"
-    assert scores[1] > scores[2], f"Second condition should have higher score than third: {scores[1]} vs {scores[2]}"
-    
+    assert (
+        scores[0] > scores[1]
+    ), f"First condition should have higher score than second: {scores[0]} vs {scores[1]}"
+    assert (
+        scores[1] > scores[2]
+    ), f"Second condition should have higher score than third: {scores[1]} vs {scores[2]}"
+
     # Verify most specific condition (condition1 with 2/2 match) ranks highest
-    assert ranked[0].condition_name == "common_cold", f"Most specific condition should rank first, got: {ranked[0].condition_name}"
-    
+    assert (
+        ranked[0].condition_name == "common_cold"
+    ), f"Most specific condition should rank first, got: {ranked[0].condition_name}"
+
     # Verify scores are realistic (between 0.0 and 1.0)
     for condition in ranked:
-        assert 0.0 <= condition.confidence_score <= 1.0, f"Score should be between 0 and 1: {condition.confidence_score}"
+        assert (
+            0.0 <= condition.confidence_score <= 1.0
+        ), f"Score should be between 0 and 1: {condition.confidence_score}"
 
 
 def test_rank_penalty_creates_visible_separation():
     """Test that the ranking penalty creates visible score separation."""
-    
+
     class MockSymptom:
         def __init__(self, symptom_id: str, name: str):
             self.id = symptom_id
@@ -118,7 +125,7 @@ def test_rank_penalty_creates_visible_separation():
             self.id = condition_id
             self.name = name
             self.common_name = name
-            self.severity = type('obj', (object,), {'value': 'moderate'})()
+            self.severity = type("obj", (object,), {"value": "moderate"})()
 
     matched_symptoms = [MockSymptom("s1", "fever")]
 
@@ -139,13 +146,17 @@ def test_rank_penalty_creates_visible_separation():
     ranked = service._rank_conditions(conditions, matched_symptoms)
 
     # Verify scores decrease by rank
-    assert ranked[0].confidence_score > ranked[1].confidence_score, "Rank 1 should be higher than rank 2"
-    assert ranked[1].confidence_score > ranked[2].confidence_score, "Rank 2 should be higher than rank 3"
-    
+    assert (
+        ranked[0].confidence_score > ranked[1].confidence_score
+    ), "Rank 1 should be higher than rank 2"
+    assert (
+        ranked[1].confidence_score > ranked[2].confidence_score
+    ), "Rank 2 should be higher than rank 3"
+
     # Verify penalties are approximately 1.5% per rank
     score_diff_1_2 = ranked[0].confidence_score - ranked[1].confidence_score
     score_diff_2_3 = ranked[1].confidence_score - ranked[2].confidence_score
-    
+
     # Differences should be close to 1.5% (0.015)
     assert 0.01 <= score_diff_1_2 <= 0.02, f"Score difference should be ~1.5%, got {score_diff_1_2}"
     assert 0.01 <= score_diff_2_3 <= 0.02, f"Score difference should be ~1.5%, got {score_diff_2_3}"

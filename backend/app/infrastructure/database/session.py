@@ -24,7 +24,7 @@ async def init_database() -> None:
     settings = get_settings()
 
     engine_kwargs: dict[str, Any] = {"echo": settings.database_echo}
-    
+
     # SQLite-specific settings
     if settings.is_sqlite:
         engine_kwargs["connect_args"] = {"check_same_thread": False}

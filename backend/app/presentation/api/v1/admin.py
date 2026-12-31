@@ -9,7 +9,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.infrastructure.database.models.condition import Condition
 from app.infrastructure.database.models.prediction import Prediction
 from app.infrastructure.database.models.symptom_check import SymptomCheck
 from app.infrastructure.database.models.user import User
@@ -35,7 +34,7 @@ async def get_admin_dashboard(
 ) -> AdminDashboardResponse:
     """
     Get complete admin dashboard data.
-    
+
     Requires admin role.
     """
     try:
@@ -46,7 +45,7 @@ async def get_admin_dashboard(
         last_30d = now - timedelta(days=30)
 
         # --- Dashboard Stats ---
-        
+
         # Total users
         total_users_result = await db.execute(select(func.count(User.id)))
         total_users = total_users_result.scalar_one()
@@ -90,7 +89,7 @@ async def get_admin_dashboard(
         )
 
         # --- Recent Users ---
-        
+
         # Get 20 most recent users with their check counts
         recent_users_query = (
             select(User, func.count(SymptomCheck.id).label("total_checks"))
@@ -117,7 +116,7 @@ async def get_admin_dashboard(
         ]
 
         # --- Recent Checks ---
-        
+
         # Get 30 most recent symptom checks with predictions and conditions
         recent_checks_query = (
             select(SymptomCheck)
@@ -136,7 +135,7 @@ async def get_admin_dashboard(
             # Get top prediction (highest confidence)
             top_condition_name = None
             top_confidence = None
-            
+
             if check.predictions:
                 # Sort by confidence and get top one
                 sorted_predictions = sorted(
@@ -156,6 +155,7 @@ async def get_admin_dashboard(
             if check.session_data:
                 try:
                     import json
+
                     session = json.loads(check.session_data)
                     is_emergency = session.get("emergency_detected", False)
                 except (json.JSONDecodeError, TypeError):
@@ -179,13 +179,12 @@ async def get_admin_dashboard(
             recent_users=recent_users,
             recent_checks=recent_checks,
         )
-    
+
     except Exception as e:
         logger.error(f"Error fetching admin dashboard data: {e}", exc_info=True)
         raise HTTPException(
-            status_code=500,
-            detail=f"Failed to fetch admin dashboard data: {str(e)}"
-        )
+            status_code=500, detail=f"Failed to fetch admin dashboard data: {str(e)}"
+        ) from e
 
 
 @router.get("/users", response_model=list[UserStatsSchema])
@@ -197,7 +196,7 @@ async def get_all_users(
 ) -> list[UserStatsSchema]:
     """
     Get all registered users with their stats.
-    
+
     Requires admin role.
     """
     try:
@@ -226,10 +225,7 @@ async def get_all_users(
             )
             for user, check_count in users_data
         ]
-    
+
     except Exception as e:
         logger.error(f"Error fetching users list: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to fetch users list: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to fetch users list: {str(e)}") from e

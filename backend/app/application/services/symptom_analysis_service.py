@@ -159,7 +159,9 @@ class SymptomAnalysisService:
             return (3, TRIAGE_LEVELS[3])
 
         # LEVEL 2: Moderate/high severity or low severity with very high confidence
-        if severity in ("moderate", "high") or (severity == "low" and top_condition.confidence_score >= 0.8):
+        if severity in ("moderate", "high") or (
+            severity == "low" and top_condition.confidence_score >= 0.8
+        ):
             return (2, TRIAGE_LEVELS[2])
 
         # LEVEL 1: Low severity, low confidence - self-care
@@ -185,18 +187,18 @@ class SymptomAnalysisService:
 
         # Default to General Physician
         return "General Physician"
-    
+
     def _format_condition_name(self, name: str) -> str:
         """Format condition name from snake_case to Title Case.
-        
+
         Args:
             name: Condition name (e.g., 'tension_headache', 'common_cold')
-            
+
         Returns:
             Formatted name (e.g., 'Tension Headache', 'Common Cold')
         """
         # Replace underscores with spaces and capitalize each word
-        return name.replace('_', ' ').title()
+        return name.replace("_", " ").title()
 
     async def analyze_symptoms(
         self,
@@ -479,6 +481,41 @@ class SymptomAnalysisService:
 
         return None
 
+    def _is_condition_qualified_for_emergency(
+        self, condition_symptoms: list, symptom_ids: list[int]
+    ) -> bool:
+        """Check if a condition qualifies for emergency alert.
+
+        A condition qualifies if:
+        - It has 60%+ match ratio (no primary symptoms), OR
+        - It has a primary symptom matched + 40%+ match ratio
+
+        Args:
+            condition_symptoms: List of ConditionSymptom objects
+            symptom_ids: List of matched symptom IDs
+
+        Returns:
+            True if condition qualifies for emergency alert
+        """
+        matched_cs = [cs for cs in condition_symptoms if cs.symptom_id in symptom_ids]
+        if not matched_cs:
+            return False
+
+        # Calculate match ratio
+        match_ratio = len(matched_cs) / len(condition_symptoms)
+
+        # Check for primary symptom match
+        primary_symptoms = [cs for cs in condition_symptoms if cs.is_primary]
+        primary_matched = any(cs.symptom_id in symptom_ids for cs in primary_symptoms)
+
+        # Apply qualification rules
+        if primary_symptoms:
+            # Condition has primary symptoms - require at least one primary match + 40% ratio
+            return primary_matched and match_ratio >= 0.4
+        else:
+            # Condition has no primary symptoms - require 60% match ratio
+            return match_ratio >= 0.6
+
     async def _check_database_emergency_rules(
         self, normalized_symptoms: list[str]
     ) -> EmergencyAlert | None:
@@ -512,29 +549,8 @@ class SymptomAnalysisService:
         # This prevents false alarms from partial/unrelated matches like single cough or fatigue
         qualified_condition_ids = []
         for condition, condition_symptoms in condition_matches:
-            matched_cs = [cs for cs in condition_symptoms if cs.symptom_id in symptom_ids]
-            if not matched_cs:
-                continue
-            
-            # Calculate match ratio
-            match_ratio = len(matched_cs) / len(condition_symptoms)
-            
-            # Check for primary symptom match (required for emergency qualification)
-            primary_symptoms = [cs for cs in condition_symptoms if cs.is_primary]
-            primary_matched = any(cs.symptom_id in symptom_ids for cs in primary_symptoms)
-            
-            # STRICTER RULES to prevent false positives:
-            # 1. If condition has primary symptoms, at least one MUST be matched
-            # 2. Require 60%+ match ratio for conditions without primary symptoms
-            # 3. Require 40%+ match ratio if primary symptom is matched
-            if primary_symptoms:
-                # Condition has primary symptoms - require at least one primary match + 40% ratio
-                if primary_matched and match_ratio >= 0.4:
-                    qualified_condition_ids.append(condition.id)
-            else:
-                # Condition has no primary symptoms - require 60% match ratio
-                if match_ratio >= 0.6:
-                    qualified_condition_ids.append(condition.id)
+            if self._is_condition_qualified_for_emergency(condition_symptoms, symptom_ids):
+                qualified_condition_ids.append(condition.id)
 
         if not qualified_condition_ids:
             return None
@@ -548,21 +564,24 @@ class SymptomAnalysisService:
         # Rules are already sorted by urgency (most urgent first)
         if active_emergency_rules:
             rule = active_emergency_rules[0]
-            
+
             # CRITICAL SAFETY CHECK: Verify the emergency alert is appropriate
             # For "Chest Pain" alerts, user MUST have actually entered chest pain symptoms
             if "chest pain" in rule.rule_name.lower() or "cardiac" in rule.rule_name.lower():
                 # Check if user actually has chest pain symptoms
                 chest_pain_symptoms = {
-                    "chest_pain", "chest_discomfort", "tight_chest", 
-                    "chest_pressure", "crushing_chest_pain"
+                    "chest_pain",
+                    "chest_discomfort",
+                    "tight_chest",
+                    "chest_pressure",
+                    "crushing_chest_pain",
                 }
                 if not (set(normalized_symptoms) & chest_pain_symptoms):
                     # User didn't enter chest pain - don't trigger chest pain alert
                     # This prevents false alarms from conditions like acute_bronchitis
                     # when user only enters "cough" or "fatigue"
                     return None
-            
+
             return EmergencyAlert(
                 rule_name=rule.rule_name,
                 urgency=rule.urgency.value,  # Use enum value directly (lowercase)
@@ -616,21 +635,21 @@ class SymptomAnalysisService:
 
             # Normalize matched count to 0-1 scale (assume max 10 symptoms)
             normalized_count = min(1.0, num_matched / 5.0)
-            
+
             # Specificity: conditions with fewer symptoms are more specific
-            # If a condition has 2 symptoms and both match, it's more specific than 
+            # If a condition has 2 symptoms and both match, it's more specific than
             # a condition with 10 symptoms where 2 match
             specificity = 1.0 / (1.0 + (total_condition_symptoms - num_matched) * 0.1)
 
             # Base confidence calculation
             confidence = (
                 normalized_count * 0.35  # Match count importance
-                + avg_weight * 0.30      # Quality of matches
-                + match_ratio * 0.25     # Completeness
+                + avg_weight * 0.30  # Quality of matches
+                + match_ratio * 0.25  # Completeness
                 + (0.08 if has_primary else 0.0)  # Primary symptom bonus
-                + specificity * 0.02     # Specificity bonus
+                + specificity * 0.02  # Specificity bonus
             )
-            
+
             # Cap at 1.0
             confidence = min(1.0, confidence)
 
