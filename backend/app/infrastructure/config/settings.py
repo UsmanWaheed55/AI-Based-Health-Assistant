@@ -1,6 +1,7 @@
 """Centralized application settings."""
 
 import os
+from typing import Any
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -53,7 +54,7 @@ class Settings(BaseSettings):
     # ML
     ml_model_path: str = "ml/artifacts/health_model.joblib"
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initialize settings and handle DATABASE_URL conversion."""
         super().__init__(**kwargs)
 

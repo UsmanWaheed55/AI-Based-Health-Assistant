@@ -482,7 +482,7 @@ class SymptomAnalysisService:
         return None
 
     def _is_condition_qualified_for_emergency(
-        self, condition_symptoms: list, symptom_ids: list[int]
+        self, condition_symptoms: list, symptom_ids: list[UUID]
     ) -> bool:
         """Check if a condition qualifies for emergency alert.
 
@@ -492,7 +492,7 @@ class SymptomAnalysisService:
 
         Args:
             condition_symptoms: List of ConditionSymptom objects
-            symptom_ids: List of matched symptom IDs
+            symptom_ids: List of matched symptom IDs (UUIDs)
 
         Returns:
             True if condition qualifies for emergency alert
