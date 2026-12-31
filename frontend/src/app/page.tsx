@@ -91,9 +91,6 @@ export default function Home() {
   const [checkLoading, setCheckLoading] = useState(false);
   const [checkError, setCheckError] = useState('');
   const [history, setHistory] = useState<SymptomCheckResponse[]>([]);
-  const [showHistory, setShowHistory] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState('');
 
   // Clear session expired message when switching auth modes
   useEffect(() => {
@@ -179,25 +176,6 @@ export default function Home() {
       }
     } finally {
       setCheckLoading(false);
-    }
-  };
-
-  const loadHistory = async () => {
-    setHistoryLoading(true);
-    setHistoryError('');
-    try {
-      const historyData = await api.getSymptomCheckHistory();
-      setHistory(historyData);
-      setShowHistory(true);
-    } catch (error) {
-      console.error('Failed to load history:', error);
-      if (error instanceof ApiError) {
-        setHistoryError(error.message);
-      } else {
-        setHistoryError('Failed to load history');
-      }
-    } finally {
-      setHistoryLoading(false);
     }
   };
 
@@ -485,14 +463,6 @@ export default function Home() {
     return user.email.slice(0, 2).toUpperCase();
   };
 
-  // Format snake_case symptom to Title Case (chest_pain → Chest Pain)
-  const formatSymptom = (symptom: string): string => {
-    return symptom
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
-  };
-
   // Quick-select symptoms
   const quickSymptoms = ['Fever', 'Headache', 'Cough', 'Fatigue', 'Chest Pain', 'Shortness of Breath'];
   
@@ -548,36 +518,6 @@ export default function Home() {
 
             {/* Navigation & User - Responsive */}
             <div className="flex items-center gap-1.5 sm:gap-3">
-              {/* Main Navigation - Hidden on small mobile, show icons */}
-              <button
-                onClick={() => {
-                  setShowHistory(false);
-                  setCheckResult(null);
-                }}
-                className={`hidden xs:flex px-2 sm:px-4 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-semibold rounded-lg transition-all ${
-                  !showHistory
-                    ? 'text-[#0D9488] bg-[#F0FDFA]'
-                    : 'text-[#475569] hover:bg-[#F1F5F9]'
-                }`}
-              >
-                <span className="hidden sm:inline">{t.checkSymptoms}</span>
-                <span className="sm:hidden">Check</span>
-              </button>
-              <button
-                onClick={loadHistory}
-                disabled={historyLoading}
-                className={`hidden xs:flex px-2 sm:px-4 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-semibold rounded-lg transition-all ${
-                  showHistory
-                    ? 'text-[#0D9488] bg-[#F0FDFA]'
-                    : 'text-[#475569] hover:bg-[#F1F5F9]'
-                } disabled:opacity-50 disabled:cursor-not-allowed`}
-              >
-                {historyLoading ? '...' : t.history}
-              </button>
-
-              {/* Vertical Divider */}
-              <div className="hidden sm:block h-6 w-px bg-slate-200"></div>
-
               {/* City Selector - Compact on mobile */}
               <div className="relative">
                 <select
@@ -613,6 +553,17 @@ export default function Home() {
 
               {/* Vertical Divider */}
               <div className="hidden sm:block h-6 w-px bg-slate-200"></div>
+
+              {/* History Button */}
+              <a
+                href="/history"
+                className="hidden sm:flex items-center gap-2 px-3 py-2 text-[14px] font-medium text-[#0D9488] hover:bg-[#F0FDFA] rounded-lg transition-all"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{t.history}</span>
+              </a>
 
               {/* Admin Dashboard Link (if admin) */}
               {user?.role === 'admin' && (
@@ -653,9 +604,7 @@ export default function Home() {
       </nav>
 
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6">
-        {!showHistory ? (
-          <>
-            {/* Welcome Hero Banner - Compact */}
+        {/* Welcome Hero Banner - Compact */}
             <div className="bg-gradient-to-r from-[#F0FDFA] to-[#E6FFFA] rounded-2xl p-4 sm:p-6 mb-5 border border-[#CCFBF1] shadow-sm">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex-1">
@@ -678,7 +627,66 @@ export default function Home() {
               </div>
             </div>
 
-            {/* MOVED TO TOP: Enhanced Symptom Checker Card */}
+            {/* 4 Quick Stats Cards - MOVED ABOVE SYMPTOM CHECKER */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F0FDFA]">
+                    <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-slate-900">{totalChecks}</p>
+                    <p className="text-[12px] text-[#64748B]">{t.totalChecks}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#EFF6FF]">
+                    <svg className="w-5 h-5 text-[#3B82F6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-slate-900">{totalSymptoms}</p>
+                    <p className="text-[12px] text-[#64748B]">{t.symptomsLogged}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#FEF2F2]">
+                    <svg className="w-5 h-5 text-[#DC2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className={`text-2xl font-bold ${emergencyAlerts > 0 ? 'text-[#DC2626]' : 'text-slate-900'}`}>{emergencyAlerts}</p>
+                    <p className="text-[12px] text-[#64748B]">{t.emergencyAlerts}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F5F3FF]">
+                    <svg className="w-5 h-5 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[16px] font-bold text-slate-900">{lastCheckDate}</p>
+                    <p className="text-[12px] text-[#64748B]">{t.lastCheck}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Enhanced Symptom Checker Card */}
             <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 sm:p-6 mb-5">
               <div className="flex items-center gap-2 mb-4 sm:mb-5">
                 <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -828,71 +836,12 @@ export default function Home() {
               </div>
             )}
 
-            {/* Pakistan Seasonal Health Alerts - MOVED AFTER SYMPTOM CHECKER */}
+            {/* Pakistan Seasonal Health Alerts */}
             {!checkResult && (
               <div className="mb-5">
                 <SeasonalAlerts language={language} />
               </div>
             )}
-
-            {/* 4 Quick Stats Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F0FDFA]">
-                    <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-slate-900">{totalChecks}</p>
-                    <p className="text-[12px] text-[#64748B]">{t.totalChecks}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#EFF6FF]">
-                    <svg className="w-5 h-5 text-[#3B82F6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-slate-900">{totalSymptoms}</p>
-                    <p className="text-[12px] text-[#64748B]">{t.symptomsLogged}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#FEF2F2]">
-                    <svg className="w-5 h-5 text-[#DC2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className={`text-2xl font-bold ${emergencyAlerts > 0 ? 'text-[#DC2626]' : 'text-slate-900'}`}>{emergencyAlerts}</p>
-                    <p className="text-[12px] text-[#64748B]">{t.emergencyAlerts}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:shadow-md transition-all cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#F5F3FF]">
-                    <svg className="w-5 h-5 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-[16px] font-bold text-slate-900">{lastCheckDate}</p>
-                    <p className="text-[12px] text-[#64748B]">{t.lastCheck}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* Quick Access Hospital Finder */}
             {!checkResult && symptoms.length === 0 && (
@@ -1193,62 +1142,6 @@ export default function Home() {
               </div>
             )}
 
-            {/* Recent History Preview */}
-            {history.length > 0 && !checkResult && (
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6 mt-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-[18px] font-bold text-slate-900">Recent Checks</h3>
-                  <button
-                    onClick={() => setShowHistory(true)}
-                    className="text-[14px] font-semibold text-[#0D9488] hover:text-[#0F766E] transition-colors"
-                  >
-                    View All History →
-                  </button>
-                </div>
-                <div className="space-y-3">
-                  {history.slice(-3).reverse().map((check) => (
-                    <div key={check.id} className="border border-[#E2E8F0] rounded-xl p-4 hover:border-teal-300 hover:bg-[#F8FAFC] transition-all cursor-pointer">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-[12px] text-slate-600 font-medium">
-                          {new Date(check.created_at).toLocaleDateString('en-PK', { 
-                            month: 'short', 
-                            day: 'numeric', 
-                            hour: '2-digit', 
-                            minute: '2-digit',
-                            timeZone: 'Asia/Karachi'
-                          })}
-                        </span>
-                        {check.is_emergency ? (
-                          <span className="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                            {t.emergency.replace(' - Call Now', '')}
-                          </span>
-                        ) : (
-                          <span className="bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                            {t.completed}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {check.reported_symptoms.slice(0, 4).map((symptom) => (
-                          <span
-                            key={symptom}
-                            className="inline-block bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-[12px] font-medium"
-                          >
-                            {formatSymptom(symptom)}
-                          </span>
-                        ))}
-                        {check.reported_symptoms.length > 4 && (
-                          <span className="inline-block text-slate-500 px-2 py-1 text-[12px] font-medium">
-                            +{check.reported_symptoms.length - 4} more
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Trust Strip & Medical Disclaimer */}
             <div className="mt-8 pt-6 border-t border-slate-200">
               <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
@@ -1268,112 +1161,6 @@ export default function Home() {
                 <span className="font-semibold text-slate-700">{t.medicalDisclaimer}:</span> {t.disclaimerText} {t.emergencyCall} <span className="font-bold text-[#DC2626]">{getEmergencyNumber()}</span>.
               </p>
             </div>
-          </>
-        ) : (
-          /* History Section */
-          <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-6">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-[18px] font-semibold text-[#0F172A]">{t.symptomCheckHistory}</h2>
-              <button
-                onClick={() => {
-                  setShowHistory(false);
-                  setHistoryError('');
-                }}
-                className="px-3 py-1.5 text-[13px] font-medium text-[#475569] hover:bg-[#F1F5F9] rounded-lg transition-all"
-              >
-                {isUrdu ? `${t.back} ←` : `← ${t.back}`}
-              </button>
-            </div>
-
-            {historyError && (
-              <div className="mb-4 text-sm text-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg border border-[#FEE2E2]">
-                {historyError}
-              </div>
-            )}
-
-            {history.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F1F5F9] mb-4">
-                  <svg className="w-7 h-7 text-[#94A3B8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <p className="text-[15px] font-medium text-[#475569] mb-1">No symptom checks yet</p>
-                <p className="text-[13px] text-[#64748B]">
-                  Your symptom check history will appear here
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {history.map((check, index) => (
-                  <div
-                    key={check.id}
-                    className="border border-[#E2E8F0] rounded-xl p-4 hover:border-teal-300 hover:bg-slate-50 transition-all cursor-pointer"
-                  >
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[14px] font-bold text-slate-900">
-                            Check #{history.length - index}
-                          </span>
-                          <span className="text-[12px] text-slate-600">
-                            {new Date(check.created_at).toLocaleDateString('en-PK', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              timeZone: 'Asia/Karachi'
-                            })}
-                          </span>
-                        </div>
-                      </div>
-
-                      {check.is_emergency ? (
-                        <span className="flex-shrink-0 bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                          {t.emergency.replace(' - Call Now', '')}
-                        </span>
-                      ) : (
-                        <span className="flex-shrink-0 bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                          {t.completed}
-                        </span>
-                      )}
-                    </div>
-                    
-                    <div className="bg-slate-50 rounded-lg p-3 mb-2">
-                      <p className="text-[12px] font-semibold text-slate-700 mb-2">
-                        {t.symptoms}:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {check.reported_symptoms.map((symptom) => (
-                          <span
-                            key={symptom}
-                            className="inline-block bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-md text-[12px] font-medium"
-                          >
-                            {formatSymptom(symptom)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {check.possible_conditions && check.possible_conditions.length > 0 && (
-                      <div className="pt-2 border-t border-slate-100">
-                        <p className="text-[12px] font-semibold text-slate-600 mb-1">
-                          {t.topResult}:
-                        </p>
-                        <p className="text-[13px] text-slate-900 font-semibold">
-                          {check.possible_conditions[0].condition_name}
-                          {check.possible_conditions[0].common_name && 
-                            <span className="text-slate-600 font-normal"> ({check.possible_conditions[0].common_name})</span>}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </main>
     </div>
   );
