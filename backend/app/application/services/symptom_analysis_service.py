@@ -443,9 +443,7 @@ class SymptomAnalysisService:
         self,
         normalized_symptoms: list[str],
         ranked_conditions: list[ConditionMatch],
-    ) -> tuple[
-        list[ConditionMatch] | None, str | None, list, RecommendationSummary | None
-    ]:
+    ) -> tuple[list[ConditionMatch] | None, str | None, list, RecommendationSummary | None]:
         """Enhance results with ML predictions and recommendations.
 
         Args:

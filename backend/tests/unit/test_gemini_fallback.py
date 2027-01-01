@@ -177,9 +177,7 @@ class TestSymptomAnalysisServiceGeminiFallback:
                 }
             ]
         }
-        mock_gemini_service.analyze_symptoms_fallback = AsyncMock(
-            return_value=mock_gemini_response
-        )
+        mock_gemini_service.analyze_symptoms_fallback = AsyncMock(return_value=mock_gemini_response)
 
         # Create service
         service = SymptomAnalysisService(
@@ -276,9 +274,7 @@ class TestSymptomAnalysisServiceGeminiFallback:
             "condition_name": "Test",
             # Missing required 'conditions' array
         }
-        mock_gemini_service.analyze_symptoms_fallback = AsyncMock(
-            return_value=mock_gemini_response
-        )
+        mock_gemini_service.analyze_symptoms_fallback = AsyncMock(return_value=mock_gemini_response)
 
         # Create service
         service = SymptomAnalysisService(

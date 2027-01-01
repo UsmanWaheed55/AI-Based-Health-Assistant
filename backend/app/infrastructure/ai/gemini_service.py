@@ -138,13 +138,15 @@ Output ONLY valid JSON, no other text."""
             },
         }
 
-        headers = {"Content-Type": "application/json"}
+        # Use header-based authentication (Google AI Studio's new AQ. Authorization keys)
+        headers = {
+            "x-goog-api-key": self.api_key,
+            "Content-Type": "application/json",
+        }
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.post(
-                    url, params={"key": self.api_key}, json=payload, headers=headers
-                )
+                response = await client.post(url, json=payload, headers=headers)
                 response.raise_for_status()
 
                 data = response.json()
@@ -164,7 +166,14 @@ Output ONLY valid JSON, no other text."""
         except httpx.TimeoutException:
             logger.error(f"Gemini API timeout after {self.timeout}s")
             return None
+        except httpx.HTTPStatusError as e:
+            # Log the full response body for debugging (without API key)
+            status_code = e.response.status_code
+            response_body = e.response.text
+            logger.error(f"Gemini API HTTP {status_code} error. Response body: {response_body}")
+            return None
         except httpx.HTTPError as e:
+            # Generic HTTP error (connection, etc.)
             logger.error(f"Gemini API HTTP error: {e}")
             return None
         except Exception as e:

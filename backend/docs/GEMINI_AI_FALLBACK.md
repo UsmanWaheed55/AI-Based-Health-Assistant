@@ -93,6 +93,19 @@ Return AI-generated conditions
 
 ## API Response Structure
 
+### Authentication Method
+
+The Gemini service uses **header-based authentication** (Google AI Studio's AQ Authorization keys):
+
+```python
+headers = {
+    "x-goog-api-key": api_key,
+    "Content-Type": "application/json"
+}
+```
+
+This replaces the older `?key={api_key}` query parameter method to prevent 404 errors with newer API keys.
+
 ### Gemini AI Response Format
 
 ```json
@@ -158,10 +171,22 @@ The Gemini fallback handles errors gracefully:
 
 1. **No API Key**: Logs warning, returns empty list
 2. **API Timeout** (10s): Logs error, returns empty list
-3. **HTTP Error** (429, 500, etc.): Logs error, returns empty list
-4. **Invalid JSON**: Logs error, returns empty list
+3. **HTTP Error** (401, 404, 429, 500, etc.): Logs error with full response body for debugging, returns empty list
+4. **Invalid JSON**: Logs error with raw response, returns empty list
 5. **Missing Fields**: Skips invalid conditions, returns valid ones
 6. **Network Failure**: Logs error, returns empty list
+
+### Enhanced Error Logging
+
+When HTTP errors occur, the service logs:
+- Status code (e.g., 404, 429, 500)
+- Full response body from Google's API
+- **API keys are never logged** to prevent security leaks
+
+Example error log:
+```
+ERROR Gemini API HTTP 404 error. Response body: {"error": {"code": 404, "message": "Method not found", ...}}
+```
 
 If Gemini fails, the system falls back to returning an empty conditions list with appropriate messaging.
 
@@ -272,9 +297,12 @@ Check:
 
 Common issues:
 - **401 Unauthorized**: Invalid API key
+- **404 Not Found**: Usually means using old query-parameter auth method (now fixed to use headers)
 - **429 Rate Limited**: Exceeded API quota
 - **500 Server Error**: Gemini service down (retry)
 - **Timeout**: Network latency (check timeout setting)
+
+The service logs the full error response body to help diagnose issues quickly.
 
 ### Invalid JSON Responses
 
