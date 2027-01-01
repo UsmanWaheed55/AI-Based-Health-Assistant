@@ -4,7 +4,7 @@ import json
 import logging
 import re
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,7 @@ from app.domain.interfaces.emergency_rule_repository import IEmergencyRuleReposi
 from app.domain.interfaces.recommendation_repository import IRecommendationRepository
 from app.domain.interfaces.symptom_check_repository import ISymptomCheckRepository
 from app.domain.interfaces.symptom_repository import ISymptomRepository
+from app.infrastructure.ai.gemini_service import GeminiService
 from app.infrastructure.database.models.symptom_check import SymptomCheck
 from app.presentation.schemas.symptom_check import (
     ConditionMatch,
@@ -82,6 +83,7 @@ class SymptomAnalysisService:
         db_session: AsyncSession | None = None,
         ml_service: MLPredictionService | None = None,
         recommendation_repo: IRecommendationRepository | None = None,
+        gemini_service: GeminiService | None = None,
     ):
         """Initialize service with repositories.
 
@@ -93,6 +95,7 @@ class SymptomAnalysisService:
             db_session: Database session (optional, for recommendations)
             ml_service: ML prediction service (optional enhancement)
             recommendation_repo: Recommendation repository (optional)
+            gemini_service: Gemini AI fallback service (optional)
         """
         self.symptom_repo = symptom_repo
         self.condition_repo = condition_repo
@@ -101,6 +104,7 @@ class SymptomAnalysisService:
         self.db_session = db_session
         self.ml_service = ml_service
         self.recommendation_repo = recommendation_repo
+        self.gemini_service = gemini_service
 
         # Initialize ML service if provided
         if self.ml_service:
@@ -200,27 +204,102 @@ class SymptomAnalysisService:
         # Replace underscores with spaces and capitalize each word
         return name.replace("_", " ").title()
 
-    async def analyze_symptoms(
+    async def _try_gemini_fallback(self, symptoms: list[str]) -> list[ConditionMatch]:
+        """Try Gemini AI as fallback when database has no matches.
+
+        Args:
+            symptoms: List of symptom strings from user
+
+        Returns:
+            List of ConditionMatch objects from Gemini, or empty list
+        """
+        if not self.gemini_service or not self.gemini_service.is_available():
+            return []
+
+        try:
+            gemini_response = await self.gemini_service.analyze_symptoms_fallback(symptoms)
+
+            if not gemini_response or "conditions" not in gemini_response:
+                return []
+
+            # Map Gemini response to ConditionMatch objects
+            condition_matches = []
+            for condition_data in gemini_response["conditions"]:
+                try:
+                    condition_match = ConditionMatch(
+                        condition_id=uuid4(),  # Generate UUID for Pydantic validation
+                        condition_name=condition_data.get("condition_name", "Unknown Condition"),
+                        common_name=condition_data.get("common_name"),
+                        confidence_score=float(condition_data.get("confidence_score", 0.5)),
+                        severity=condition_data.get("severity", "moderate"),
+                        matched_symptoms=condition_data.get("matched_symptoms", symptoms),
+                        recommended_specialist=condition_data.get("recommended_specialist"),
+                    )
+                    condition_matches.append(condition_match)
+
+                except Exception as e:
+                    logger.warning(f"Failed to parse Gemini condition data: {e}")
+                    continue
+
+            return condition_matches
+
+        except Exception as e:
+            logger.error(f"Gemini fallback failed: {e}", exc_info=True)
+            return []
+
+    def _build_gemini_response(
+        self,
+        saved_check: SymptomCheck,
+        gemini_conditions: list[ConditionMatch],
+    ) -> SymptomCheckResponse:
+        """Build response from Gemini AI fallback results.
+
+        Args:
+            saved_check: Saved symptom check record
+            gemini_conditions: Conditions from Gemini AI
+
+        Returns:
+            Symptom check response with Gemini results
+        """
+        # Determine triage from top condition severity
+        triage_level = 2  # Default to moderate
+        if gemini_conditions:
+            top_severity = gemini_conditions[0].severity.lower()
+            if top_severity == "critical" or top_severity == "severe":
+                triage_level = 3
+            elif top_severity == "mild":
+                triage_level = 1
+
+        return SymptomCheckResponse(
+            id=saved_check.id,
+            user_id=saved_check.user_id,
+            reported_symptoms=saved_check.reported_symptoms,
+            is_emergency=False,  # Emergencies handled separately before Gemini
+            triage_level=triage_level,
+            triage_label=TRIAGE_LEVELS.get(triage_level, TRIAGE_LEVELS[1]),
+            emergency_alert=None,
+            possible_conditions=gemini_conditions,
+            recommendations=[],
+            medical_disclaimer=MEDICAL_DISCLAIMER + " [AI-generated analysis]",
+            created_at=saved_check.created_at,
+        )
+
+    async def _process_emergency_check(
         self,
         user_id: UUID,
         request: SymptomCheckRequest,
-    ) -> SymptomCheckResponse:
-        """Analyze symptoms and return possible conditions with emergency check.
+        normalized_symptoms: list[str],
+    ) -> tuple[SymptomCheck, EmergencyAlert | None]:
+        """Check for emergency symptoms and create symptom check record.
 
         Args:
             user_id: Authenticated user ID
             request: Symptom check request
+            normalized_symptoms: Normalized symptom names
 
         Returns:
-            Symptom check response with conditions and emergency alerts
+            Tuple of (saved symptom check, emergency alert if any)
         """
-        # STEP 1: Normalize symptoms - handle Urdu, Roman Urdu, and English
-        # First apply Urdu/Roman Urdu mapping to get English equivalents
-        urdu_normalized_symptoms = urdu_mapper.normalize_symptoms_list(request.symptoms)
-
-        # Then apply standard normalization (spaces to underscores, lowercase)
-        normalized_symptoms = [self._normalize_symptom_name(s) for s in urdu_normalized_symptoms]
-
         # CRITICAL SAFETY CHECK: Check for emergency symptoms BEFORE anything else
         # First check hardcoded life-threatening symptoms
         emergency_alert = self._check_emergency_symptoms(normalized_symptoms)
@@ -243,6 +322,34 @@ class SymptomAnalysisService:
         )
         saved_check = await self.symptom_check_repo.create(symptom_check)
 
+        return saved_check, emergency_alert
+
+    async def analyze_symptoms(
+        self,
+        user_id: UUID,
+        request: SymptomCheckRequest,
+    ) -> SymptomCheckResponse:
+        """Analyze symptoms and return possible conditions with emergency check.
+
+        Args:
+            user_id: Authenticated user ID
+            request: Symptom check request
+
+        Returns:
+            Symptom check response with conditions and emergency alerts
+        """
+        # STEP 1: Normalize symptoms - handle Urdu, Roman Urdu, and English
+        # First apply Urdu/Roman Urdu mapping to get English equivalents
+        urdu_normalized_symptoms = urdu_mapper.normalize_symptoms_list(request.symptoms)
+
+        # Then apply standard normalization (spaces to underscores, lowercase)
+        normalized_symptoms = [self._normalize_symptom_name(s) for s in urdu_normalized_symptoms]
+
+        # STEP 2: Check for emergency and create symptom check record
+        saved_check, emergency_alert = await self._process_emergency_check(
+            user_id, request, normalized_symptoms
+        )
+
         # If emergency detected, return IMMEDIATELY without further processing
         if emergency_alert:
             return SymptomCheckResponse(
@@ -262,8 +369,18 @@ class SymptomAnalysisService:
         # No emergency - continue with normal symptom analysis
         matched_symptoms = await self.symptom_repo.find_by_names(normalized_symptoms)
 
+        # GEMINI AI FALLBACK: If no symptoms matched in database, try Gemini
         if not matched_symptoms:
-            # No recognized symptoms - update record and return empty results
+            logger.info(
+                f"No DB matches for symptoms: {normalized_symptoms}, trying Gemini fallback"
+            )
+            gemini_conditions = await self._try_gemini_fallback(request.symptoms)
+
+            if gemini_conditions:
+                logger.info(f"Gemini AI returned {len(gemini_conditions)} conditions")
+                return self._build_gemini_response(saved_check, gemini_conditions)
+
+            # No Gemini results either - return empty
             return SymptomCheckResponse(
                 id=saved_check.id,
                 user_id=saved_check.user_id,
@@ -282,9 +399,62 @@ class SymptomAnalysisService:
         symptom_ids = [s.id for s in matched_symptoms]
         condition_matches = await self.condition_repo.find_by_symptom_ids(symptom_ids)
 
+        # GEMINI AI FALLBACK: If no conditions matched, try Gemini
+        if not condition_matches:
+            logger.info("No DB condition matches for symptoms, trying Gemini fallback")
+            gemini_conditions = await self._try_gemini_fallback(request.symptoms)
+
+            if gemini_conditions:
+                logger.info(f"Gemini AI returned {len(gemini_conditions)} conditions")
+                return self._build_gemini_response(saved_check, gemini_conditions)
+
         # Rank conditions
         ranked_conditions = self._rank_conditions(condition_matches, matched_symptoms)
 
+        # Optional: Enhance with ML predictions and recommendations
+        (
+            ml_predictions,
+            ml_model_version,
+            recommendations_list,
+            recommendations_summary,
+        ) = await self._enhance_with_ml_and_recommendations(normalized_symptoms, ranked_conditions)
+
+        # Determine triage level
+        triage_level, triage_label = self._determine_triage_level(False, ranked_conditions)
+
+        return SymptomCheckResponse(
+            id=saved_check.id,
+            user_id=saved_check.user_id,
+            reported_symptoms=saved_check.reported_symptoms,
+            is_emergency=False,
+            triage_level=triage_level,
+            triage_label=triage_label,
+            emergency_alert=None,
+            possible_conditions=ranked_conditions,
+            ml_predictions=ml_predictions,
+            ml_model_version=ml_model_version,
+            recommendations=recommendations_list,
+            recommendations_summary=recommendations_summary,
+            medical_disclaimer=MEDICAL_DISCLAIMER,
+            created_at=saved_check.created_at,
+        )
+
+    async def _enhance_with_ml_and_recommendations(
+        self,
+        normalized_symptoms: list[str],
+        ranked_conditions: list[ConditionMatch],
+    ) -> tuple[
+        list[ConditionMatch] | None, str | None, list, RecommendationSummary | None
+    ]:
+        """Enhance results with ML predictions and recommendations.
+
+        Args:
+            normalized_symptoms: Normalized symptom names
+            ranked_conditions: Ranked condition matches from database
+
+        Returns:
+            Tuple of (ml_predictions, ml_model_version, recommendations_list, recommendations_summary)
+        """
         # Optional: Enhance with ML predictions if available
         ml_predictions = None
         ml_model_version = None
@@ -329,25 +499,7 @@ class SymptomAnalysisService:
             except Exception as e:
                 logger.warning(f"Failed to fetch recommendations: {e}")
 
-        # Determine triage level
-        triage_level, triage_label = self._determine_triage_level(False, ranked_conditions)
-
-        return SymptomCheckResponse(
-            id=saved_check.id,
-            user_id=saved_check.user_id,
-            reported_symptoms=saved_check.reported_symptoms,
-            is_emergency=False,
-            triage_level=triage_level,
-            triage_label=triage_label,
-            emergency_alert=None,
-            possible_conditions=ranked_conditions,
-            ml_predictions=ml_predictions,
-            ml_model_version=ml_model_version,
-            recommendations=recommendations_list,
-            recommendations_summary=recommendations_summary,
-            medical_disclaimer=MEDICAL_DISCLAIMER,
-            created_at=saved_check.created_at,
-        )
+        return ml_predictions, ml_model_version, recommendations_list, recommendations_summary
 
     def _check_emergency_symptoms(self, normalized_symptoms: list[str]) -> EmergencyAlert | None:
         """Check if any symptoms indicate an emergency situation.

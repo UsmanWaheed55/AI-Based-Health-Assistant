@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     groq_model: str = ""
     google_maps_api_key: str = ""
 
+    # Gemini AI Fallback (optional)
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.0-flash-exp"
+
     # ML
     ml_model_path: str = "ml/artifacts/health_model.joblib"
 

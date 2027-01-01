@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.services.symptom_analysis_service import SymptomAnalysisService
+from app.infrastructure.ai.gemini_service import GeminiService
+from app.infrastructure.config.settings import get_settings
 from app.infrastructure.database.models.prediction import Prediction
 from app.presentation.dependencies import get_database
 from app.presentation.dependencies.auth import CurrentUser
@@ -38,11 +40,18 @@ def get_symptom_analysis_service(
     Returns:
         SymptomAnalysisService instance
     """
+    settings = get_settings()
+    gemini_service = GeminiService(
+        api_key=settings.gemini_api_key,
+        model=settings.gemini_model,
+    )
+
     return SymptomAnalysisService(
         symptom_repo=SymptomRepository(db),
         condition_repo=ConditionRepository(db),
         emergency_rule_repo=EmergencyRuleRepository(db),
         symptom_check_repo=SymptomCheckRepository(db),
+        gemini_service=gemini_service,
     )
 
 
